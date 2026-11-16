@@ -48,7 +48,6 @@ const UpdateWorkOrder = ({
 
   useEffect(() => {
     if (!isOrderOpen) return;
-
     const handleOutsideClick = (event) => {
       if (modalRef.current && !modalRef.current.contains(event.target)) {
         onOrderClose?.();
@@ -204,17 +203,14 @@ const UpdateWorkOrder = ({
 
   const handleSave = async (event) => {
     event.preventDefault();
-
     if (!selectedPrinter) {
       alert("Please select a printer.");
       return;
     }
-
     if (selectedIds.length === 0) {
       alert("Please select at least one work order item.");
       return;
     }
-
     if (paidAmount < 0 || paidAmount > grandTotal) {
       alert("Paid amount must be between 0 and the grand total.");
       return;
@@ -289,7 +285,7 @@ const UpdateWorkOrder = ({
     }
 
     return (
-      <div className="space-y-2 min-w-[420px]">
+      <div className="space-y-2 min-w-105">
         {mediaItems.map((media, index) => (
           <div
             key={media.woim_id ?? index}
@@ -299,25 +295,21 @@ const UpdateWorkOrder = ({
               <span className="text-gray-400 block">Media</span>
               <span className="font-medium">{media.pmm_media || "-"}</span>
             </div>
-
             <div>
               <span className="text-gray-400 block">Size</span>
               {media.woim_size_width || "-"} × {media.woim_size_height || "-"}{" "}
               {media.woim_unit || "Feet"}
             </div>
-
             <div>
               <span className="text-gray-400 block">Quantity</span>
               {media.woim_quantity || 0}
             </div>
-
             <div>
               <span className="text-gray-400 block">Area</span>
               <span className="font-semibold">
                 {Number(media.woim_area || 0).toFixed(2)} Sq.Ft
               </span>
             </div>
-
             <div>
               <span className="text-gray-400 block">Creative</span>
               {media.woim_creative ?? media.creative ?? "-"}
@@ -388,7 +380,6 @@ const UpdateWorkOrder = ({
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   Select Printer *
                 </label>
-
                 <select
                   value={selectedPrinter}
                   onChange={(event) => {
@@ -577,35 +568,6 @@ const UpdateWorkOrder = ({
               <div className="space-y-4">
                 <h3 className="font-semibold text-gray-800">Payment Details</h3>
 
-                {/* <div>
-                  <label className="mb-1 block text-sm text-gray-600">
-                    Adjustment Amount (+/-)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    name="fwo_adjustment_amount"
-                    value={formData.fwo_adjustment_amount}
-                    onChange={handleChange}
-                    className="w-full rounded-lg border px-3 py-2.5"
-                  />
-                </div> */}
-
-                {/* <div>
-                  <label className="mb-1 block text-sm text-gray-600">
-                    Paid Amount
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    name="fwo_paid_amount"
-                    value={formData.fwo_paid_amount}
-                    onChange={handleChange}
-                    className="w-full rounded-lg border px-3 py-2.5"
-                  />
-                </div> */}
-
                 {selectedOrder?.fwo_status === "Finalized" && (
                   <>
                     <div>
@@ -648,45 +610,10 @@ const UpdateWorkOrder = ({
                 </h3>
 
                 <div className="space-y-3 text-sm">
-                  {/* <div className="flex justify-between gap-4">
-                    <span className="text-gray-600">Subtotal</span>
-                    <span>₹{formatAmount(subtotal)}</span>
-                  </div> */}
-
-                  {/* <div className="flex justify-between gap-4">
-                    <span className="text-gray-600">Adjustment</span>
-                    <span>₹{formatAmount(adjustment)}</span>
-                  </div> */}
-
                   <div className="flex justify-between gap-4 border-t pt-3 text-base font-bold">
                     <span>Total</span>
                     <span>₹{formatAmount(grandTotal)}</span>
                   </div>
-
-                  {/* <div className="flex justify-between gap-4">
-                    <span className="text-gray-600">Paid Amount</span>
-                    <span>₹{formatAmount(paidAmount)}</span>
-                  </div> */}
-
-                  {/* <div className="flex justify-between gap-4 border-t pt-3 font-bold text-red-600">
-                    <span>Balance Amount</span>
-                    <span>₹{formatAmount(balanceAmount)}</span>
-                  </div> */}
-
-                  {/* <div className="flex justify-between gap-4 pt-2">
-                    <span className="text-gray-600">Payment Status</span>
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        paymentStatus === "Paid"
-                          ? "bg-green-100 text-green-700"
-                          : paymentStatus === "Partial"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-red-100 text-red-700"
-                      }`}
-                    >
-                      {paymentStatus}
-                    </span>
-                  </div> */}
                 </div>
               </div>
             </div>
@@ -702,7 +629,6 @@ const UpdateWorkOrder = ({
             >
               Cancel
             </button>
-
             <button
               type="submit"
               disabled={saving || loadingItems || selectedIds.length === 0}

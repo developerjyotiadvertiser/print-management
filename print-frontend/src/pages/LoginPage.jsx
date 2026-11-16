@@ -18,6 +18,9 @@ const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [loginData, setLoginData] = useState(null);
 
+  // Fixed email used by your other application's OTP flow
+  const ADMIN_OTP_EMAIL = "harshitkhare89@gmail.com";
+
   // STEP 1:
   // Verify Employee ID + Password, then send OTP
   const handleLogin = async (e) => {
@@ -51,7 +54,7 @@ const LoginPage = () => {
 
       setLoginData(loginRes.data);
       const otpRes = await axios.post(`${apiUrl}/api/auth/send-otp`, {
-        email: "sales@jyotiadvertiser.com",
+        email: ADMIN_OTP_EMAIL,
         user: phone,
       });
 
@@ -75,8 +78,6 @@ const LoginPage = () => {
   // STEP 2:
   // Verify OTP and complete login
   const handleVerifyOtp = async (e) => {
-    console.log("phone 77", phone);
-
     e.preventDefault();
     if (!otp) {
       toast.error("Please enter OTP");
@@ -85,7 +86,7 @@ const LoginPage = () => {
     try {
       setLoading(true);
       const res = await axios.post(`${apiUrl}/api/auth/verify-otp`, {
-        email: "sales@jyotiadvertiser.com",
+        email: ADMIN_OTP_EMAIL,
         otp,
       });
 

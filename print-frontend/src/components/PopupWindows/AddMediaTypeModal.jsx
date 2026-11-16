@@ -27,6 +27,7 @@ const AddMediaTypeModal = ({
     mm_unit: "",
     mm_size: "",
     mm_status: "Active",
+    mm_remarks: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -75,24 +76,6 @@ const AddMediaTypeModal = ({
     onMediaClose();
   };
 
-  // CLOSE ON ESC
-
-  // useEffect(() => {
-  //   if (!isMediaOpen) return;
-
-  //   const handleEscKey = (e) => {
-  //     if (e.key === "Escape") {
-  //       handleClose();
-  //     }
-  //   };
-
-  //   document.addEventListener("keydown", handleEscKey);
-
-  //   return () => {
-  //     document.removeEventListener("keydown", handleEscKey);
-  //   };
-  // }, [isMediaOpen, loading]);
-
   // RESET FORM
   const resetForm = () => {
     setFormData({
@@ -104,6 +87,7 @@ const AddMediaTypeModal = ({
       mm_unit: "",
       mm_size: "",
       mm_status: "Active",
+      mm_remarks: "",
     });
   };
 
@@ -130,6 +114,7 @@ const AddMediaTypeModal = ({
         mm_unit: formData?.mm_unit,
         mm_size: formData.mm_size,
         mm_status: formData.mm_status,
+        mm_remarks: formData.mm_remarks,
       };
 
       const response = await axios.post(
@@ -168,7 +153,6 @@ const AddMediaTypeModal = ({
             <h2 className="text-xl font-semibold text-blue-800">
               Add Media Master
             </h2>
-
             <button
               type="button"
               onClick={handleClose}
@@ -212,7 +196,6 @@ const AddMediaTypeModal = ({
                   </>
                 )}
               </div>
-
               <select
                 name="mm_media"
                 value={formData.mm_media}
@@ -236,7 +219,6 @@ const AddMediaTypeModal = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Brand *
                 </label>
-
                 <input
                   type="text"
                   name="mm_brand"
@@ -253,7 +235,6 @@ const AddMediaTypeModal = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   OZ/GSM *
                 </label>
-
                 <input
                   type="text"
                   name="mm_gsm"
@@ -272,7 +253,6 @@ const AddMediaTypeModal = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Width *
                 </label>
-
                 <input
                   type="number"
                   name="mm_width"
@@ -291,7 +271,6 @@ const AddMediaTypeModal = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Height *
                 </label>
-
                 <input
                   type="number"
                   name="mm_height"
@@ -310,7 +289,6 @@ const AddMediaTypeModal = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Size Unit *
                 </label>
-
                 <select
                   name="mm_unit"
                   value={formData.mm_unit}
@@ -329,7 +307,6 @@ const AddMediaTypeModal = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Size (SQFT)
                 </label>
-
                 <input
                   type="text"
                   value={formData.mm_size}
@@ -339,23 +316,19 @@ const AddMediaTypeModal = ({
                 />
               </div>
 
-              {/* Status */}
-              {/* <div>
+              <div>
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
-                  Status *
+                  Remark
                 </label>
-
-                <select
-                  name="mm_status"
-                  value={formData.mm_status}
+                <textarea
+                  type="text"
+                  value={formData.mm_remarks}
+                  name="mm_remarks"
                   onChange={handleChange}
-                  required
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                >
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                </select>
-              </div> */}
+                  placeholder="Enter Remark"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-700 focus:outline-none"
+                />
+              </div>
             </div>
 
             {/* Buttons */}

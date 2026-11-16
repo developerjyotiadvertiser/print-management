@@ -24,10 +24,13 @@ const UpdateMediaTypeModel = ({
     mm_unit: "",
     mm_size: "",
     mm_status: "Active",
+    mm_remarks: "",
   });
 
   const [loading, setLoading] = useState(false);
   const [isMediaItemModalOpen, setIsMediaItemModalOpen] = useState(false);
+
+  console.log("33 selected", selected);
 
   useEffect(() => {
     if (!selected) return;
@@ -41,6 +44,7 @@ const UpdateMediaTypeModel = ({
       mm_unit: selected?.mm_unit,
       mm_size: selected?.mm_size || "",
       mm_status: selected?.mm_status || "Active",
+      mm_remarks: selected?.mm_remarks || "",
     });
   }, [selected]);
 
@@ -101,6 +105,7 @@ const UpdateMediaTypeModel = ({
         mm_unit: formData?.mm_unit,
         mm_size: formData.mm_size,
         mm_status: formData.mm_status,
+        mm_remarks: formData.mm_remarks,
       };
 
       const response = await axios.put(
@@ -155,7 +160,7 @@ const UpdateMediaTypeModel = ({
           {/* Header */}
           <div className="mb-5 flex items-center justify-between border-b pb-4">
             <h2 className="text-xl font-semibold text-blue-800">
-              Update Media Type
+              Update Media Type ({selected?.mm_serial_number})
             </h2>
 
             <button
@@ -327,6 +332,21 @@ const UpdateMediaTypeModel = ({
                   <option value="Active">Active</option>
                   <option value="Inactive">Inactive</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-gray-700">
+                  Remark
+                </label>
+
+                <textarea
+                  type="text"
+                  value={formData.mm_remarks}
+                  name="mm_remarks"
+                  onChange={handleChange}
+                  placeholder="Enter Remark"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-700 focus:outline-none"
+                />
               </div>
             </div>
 

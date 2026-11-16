@@ -8,11 +8,6 @@ import { useDispatch, useSelector } from "react-redux";
 import MediaMasterModel from "./PopupWindows/MediaMasterModel";
 import { FaPowerOff } from "react-icons/fa";
 
-// const navItems = [
-//   { name: "HOME", path: "/" },
-//   { name: "CHALLAN", path: "/print-challan" },
-// ];
-
 const Navbar = () => {
   const user = useSelector((state) => state?.user?.currentUser);
   const navigate = useNavigate();
@@ -20,8 +15,6 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [masterModel, setMasterModel] = useState(false);
-
-  // const filteredNavItems = user?.user?.emp_role === "employee" ? [] : navItems;
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "auto";
@@ -160,31 +153,6 @@ const Navbar = () => {
                     <HiOutlineX className="text-3xl" />
                   </button>
                 </div>
-
-                {/* <nav className="mt-6">
-                {filteredNavItems.map((item, index) => (
-                  <motion.div
-                    key={item.name}
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.07 }}
-                  >
-                    <NavLink
-                      to={item.path}
-                      onClick={() => setMenuOpen(false)}
-                      className={({ isActive }) =>
-                        `block border-b border-white/10 px-8 py-5 text-sm font-semibold tracking-wider transition ${
-                          isActive
-                            ? "text-black bg-white/10"
-                            : "text-gray-900 hover:bg-white/5 hover:text-black"
-                        }`
-                      }
-                    >
-                      {item.name}
-                    </NavLink>
-                  </motion.div>
-                ))}
-              </nav> */}
 
                 <div className="px-6 mt-8">
                   <button

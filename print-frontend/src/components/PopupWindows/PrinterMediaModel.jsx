@@ -11,6 +11,8 @@ const PrinterMediaModel = ({
   const modalRef = useRef();
   const [loading, setLoading] = useState(false);
 
+  console.log("14 mediatype", selected);
+
   // CLOSE MODAL
   const handleClose = () => {
     if (loading) return;
@@ -59,7 +61,7 @@ const PrinterMediaModel = ({
         {/* Header */}
         <div className="mb-5 flex items-center justify-between border-b pb-4">
           <h2 className="text-xl font-semibold text-blue-800">
-            Printer Media Master
+            Printer Media Master ({selected?.printer_name})
           </h2>
           <button
             type="button"

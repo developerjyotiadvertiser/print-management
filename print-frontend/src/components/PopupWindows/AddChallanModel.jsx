@@ -44,7 +44,6 @@ const AddChallanModel = ({
   const [editingIndex, setEditingIndex] = useState(null);
   const [loading, setLoading] = useState(false);
   const apiUrl = import.meta.env.VITE_API_URL;
-
   const [challanPrintModel, setChallanPrintModel] = useState(false);
   const [selectedPrint, setSelectedPrint] = useState(null);
   const [manualChallan, setManualChallan] = useState(false);
@@ -148,7 +147,6 @@ const AddChallanModel = ({
   // CHALLAN FIELD CHANGE
   const handleChallanChange = (e) => {
     const { name, value } = e.target;
-
     if (name === "ch_phone") {
       const phone = value.replace(/\D/g, "").slice(0, 10);
       setFormData((prev) => ({
@@ -219,10 +217,6 @@ const AddChallanModel = ({
 
   // ADD / UPDATE PRINT
   const handleAddPrint = () => {
-    // if (!currentPrint.pci_print_id) {
-    //   toast.error("Please select Print ID");
-    //   return;
-    // }
     if (!currentPrint.pci_size_unit) {
       toast.error("Please select Size Unit");
       return;
@@ -524,26 +518,6 @@ const AddChallanModel = ({
                 </div>
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
-                    {/* <div className="md:col-span-2">
-                      <label className="mb-1 block text-sm font-semibold text-gray-700">
-                        Print ID *
-                      </label>
-                      <select
-                        name="pci_print_id"
-                        value={currentPrint.pci_print_id}
-                        onChange={handlePrintChange}
-                        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                      >
-                        <option value="">Select Print ID</option>
-                        {printRecords?.map((print) => (
-                          <option key={print.print_id} value={print.print_id}>
-                            {print.print_id} - {print.creative} -{" "}
-                            {print.media_type}
-                          </option>
-                        ))}
-                      </select>
-                    </div> */}
-
                     <div className="md:col-span-2">
                       <label className="mb-1 block text-sm font-semibold text-gray-700">
                         Print ID {!manualChallan && "*"}

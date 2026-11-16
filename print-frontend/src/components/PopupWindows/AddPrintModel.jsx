@@ -105,11 +105,7 @@ const AddPrintModel = ({ isOpen, onClose, getAllPrintData }) => {
 
         // Actual media name
         media_type: selectedMedia.mm_media,
-
-        // Unique selected media ID
         mm_id: selectedMedia.mm_id,
-
-        // Auto-filled values
         remarks: selectedMedia.mm_brand || "",
         size_unit: selectedMedia.mm_unit || "",
         height: selectedMedia.mm_height || "",
@@ -186,7 +182,6 @@ const AddPrintModel = ({ isOpen, onClose, getAllPrintData }) => {
   // Close on ESC
   useEffect(() => {
     if (!isOpen) return;
-
     const handleEscKey = (e) => {
       if (e.key === "Escape") {
         handleClose();
@@ -194,7 +189,6 @@ const AddPrintModel = ({ isOpen, onClose, getAllPrintData }) => {
     };
 
     document.addEventListener("keydown", handleEscKey);
-
     return () => {
       document.removeEventListener("keydown", handleEscKey);
     };
@@ -264,17 +258,6 @@ const AddPrintModel = ({ isOpen, onClose, getAllPrintData }) => {
             </div>
             <div className="lg:col-span-1 md:col-span-1">
               <label className="block mb-1 font-semibold">Size Unit *</label>
-              {/* <select
-                name="size_unit"
-                value={formData.size_unit}
-                onChange={handleChange}
-                required
-                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
-              >
-                <option value="">Select Unit</option>
-                <option value="feet">Feet</option>
-                <option value="inch">Inch</option>
-              </select> */}
               <input
                 type="text"
                 name="size_unit"

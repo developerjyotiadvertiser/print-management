@@ -77,8 +77,6 @@ const MediaTypeTable = () => {
     }
   };
 
-  console.log("80 employees");
-
   const filteredMedia = employees.filter((media) => {
     const searchTerm = searchMedia.toLowerCase().trim();
     const matchesSearch =
@@ -117,10 +115,10 @@ const MediaTypeTable = () => {
         Height: isNaN(height) ? 0 : height,
         Unit: print?.mm_unit || "-",
         Status: print?.mm_status || "-",
+        Remarks: print?.mm_remarks || "-",
 
         // IMPORTANT: use converted number
         "Total Area (Sq.Ft)": isNaN(totalArea) ? 0 : totalArea,
-
         "Created At": print?.mm_created_at?.split(" ")[0] || "-",
       };
     });
@@ -132,6 +130,7 @@ const MediaTypeTable = () => {
       { wch: 15 },
       { wch: 15 },
       { wch: 25 },
+      { wch: 12 },
       { wch: 12 },
       { wch: 12 },
       { wch: 12 },
@@ -224,29 +223,22 @@ const MediaTypeTable = () => {
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Sr. No.
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">Media</th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">Brand</th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   OZ/GSM
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Height
                 </th>
                 <th className="px-5 py-3 font-semibold text-gray-600">Width</th>
                 <th className="px-5 py-3 font-semibold text-gray-600">Unit</th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Size(SQFT)
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600 text-center">
                   Status
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600 text-center">
                   Created At
                 </th>

@@ -33,7 +33,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
     };
 
     document.addEventListener("mousedown", handleOutsideClick);
-
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
     };
@@ -79,7 +78,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
 
         const result = data?.data?.data || [];
         const items = Array.isArray(result) ? result : [];
-
         setWorkItems(
           items.filter(
             (item) =>
@@ -139,7 +137,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
 
   const getItemRate = (item) => {
     const mediaItems = item.media_items || [];
-
     if (mediaItems.length > 0) {
       return mediaItems.reduce(
         (sum, media) =>
@@ -150,7 +147,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
       );
     }
 
-    // This fallback assumes the item contains a per-square-foot rate.
     return getItemArea(item) * Number(item.pmm_price || 0);
   };
 
@@ -201,7 +197,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
 
     try {
       setSaving(true);
-
       const payload = {
         fwo_date: formData.fwo_date,
         fwo_pm_id: Number(selectedPrinter),
@@ -251,7 +246,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
     };
 
     document.addEventListener("keydown", handleEscKey);
-
     return () => {
       document.removeEventListener("keydown", handleEscKey);
     };
@@ -281,25 +275,21 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
               <span className="text-gray-400 block">Media</span>
               <span className="font-medium">{media.pmm_media || "-"}</span>
             </div>
-
             <div>
               <span className="text-gray-400 block">Size</span>
               {media.woim_size_width || "-"} × {media.woim_size_height || "-"}{" "}
               {media.woim_unit || "Feet"}
             </div>
-
             <div>
               <span className="text-gray-400 block">Quantity</span>
               {media.woim_quantity || 0}
             </div>
-
             <div>
               <span className="text-gray-400 block">Area</span>
               <span className="font-semibold">
                 {Number(media.woim_area || 0).toFixed(2)} Sq.Ft
               </span>
             </div>
-
             <div>
               <span className="text-gray-400 block">Creative</span>
               {media.woim_creative ?? media.creative ?? "-"}
@@ -352,7 +342,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
               Select a printer and choose the work items to include.
             </p>
           </div>
-
           <button
             type="button"
             onClick={onClose}
@@ -370,7 +359,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   Select Printer *
                 </label>
-
                 <select
                   value={selectedPrinter}
                   onChange={(event) => {
@@ -383,7 +371,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
                   <option value="">
                     {loadingPrinters ? "Loading printers..." : "Choose printer"}
                   </option>
-
                   {printers.map((printer) => (
                     <option key={printer.pm_id} value={printer.pm_id}>
                       {printer.printer_name}
@@ -391,7 +378,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
                   ))}
                 </select>
               </div>
-
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   Work Order Date *
@@ -405,7 +391,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
                   className="w-full rounded-lg border border-gray-300 px-3 py-2.5"
                 />
               </div>
-
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   Work Order Status
@@ -418,7 +403,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
                 >
                   <option value="Draft">Draft</option>
                   <option value="Finalized">Finalized</option>
-                  {/* <option value="Cancelled">Cancelled</option> */}
                 </select>
               </div>
             </div>
@@ -434,7 +418,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
                     Select only the items to include in this work order.
                   </p>
                 </div>
-
                 <div className="relative">
                   <FiSearch className="absolute left-3 top-3 text-gray-400" />
                   <input
@@ -547,36 +530,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <div className="space-y-4">
                 <h3 className="font-semibold text-gray-800">Payment Details</h3>
-
-                {/* <div>
-                  <label className="mb-1 block text-sm text-gray-600">
-                    Adjustment Amount (+/-)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    name="fwo_adjustment_amount"
-                    value={formData.fwo_adjustment_amount}
-                    onChange={handleChange}
-                    className="w-full rounded-lg border px-3 py-2.5"
-                  />
-                </div> */}
-
-                {/* <div>
-                  <label className="mb-1 block text-sm text-gray-600">
-                    Paid Amount
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    name="fwo_paid_amount"
-                    value={formData.fwo_paid_amount}
-                    onChange={handleChange}
-                    className="w-full rounded-lg border px-3 py-2.5"
-                  />
-                </div> */}
-
                 <div>
                   <label className="mb-1 block text-sm text-gray-600">
                     Remarks
@@ -596,47 +549,11 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
                 <h3 className="mb-4 font-semibold text-gray-800">
                   Work Order Summary
                 </h3>
-
                 <div className="space-y-3 text-sm">
-                  {/* <div className="flex justify-between gap-4">
-                    <span className="text-gray-600">Subtotal</span>
-                    <span>₹{formatAmount(subtotal)}</span>
-                  </div> */}
-
-                  {/* <div className="flex justify-between gap-4">
-                    <span className="text-gray-600">Adjustment</span>
-                    <span>₹{formatAmount(adjustment)}</span>
-                  </div> */}
-
                   <div className="flex justify-between gap-4 border-t pt-3 text-base font-bold">
                     <span>Total</span>
                     <span>₹{formatAmount(grandTotal)}</span>
                   </div>
-
-                  {/* <div className="flex justify-between gap-4">
-                    <span className="text-gray-600">Paid Amount</span>
-                    <span>₹{formatAmount(paidAmount)}</span>
-                  </div> */}
-
-                  {/* <div className="flex justify-between gap-4 border-t pt-3 font-bold text-red-600">
-                    <span>Balance Amount</span>
-                    <span>₹{formatAmount(balanceAmount)}</span>
-                  </div> */}
-
-                  {/* <div className="flex justify-between gap-4 pt-2">
-                    <span className="text-gray-600">Payment Status</span>
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        paymentStatus === "Paid"
-                          ? "bg-green-100 text-green-700"
-                          : paymentStatus === "Partial"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-red-100 text-red-700"
-                      }`}
-                    >
-                      {paymentStatus}
-                    </span>
-                  </div> */}
                 </div>
               </div>
             </div>
@@ -652,7 +569,6 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
             >
               Cancel
             </button>
-
             <button
               type="submit"
               disabled={saving || loadingItems || selectedIds.length === 0}

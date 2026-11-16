@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import axios from "axios";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
 import { useSelector } from "react-redux";
@@ -251,13 +251,6 @@ const PrinterMasterTable = ({
         getAllPrinterMaster={getAllPrinterMaster}
         mediaType={mediaType}
       />
-
-      {/* <AddPrinterMediaModel
-        isMediaOpen={printMediaModel}
-        onMediaClose={() => setPrintMediaModel(false)}
-        selected={selected}
-        mediaType={mediaType}
-      /> */}
 
       <PrinterMediaModel
         isMediaOpen={printMediaViewModel}

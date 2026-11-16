@@ -43,18 +43,9 @@ const AddClientWithGSTModal = ({ isOpen, onClose, getAllClientData }) => {
       }
     };
 
-    // const handleEscKey = (e) => {
-    //   if (e.key === "Escape") {
-    //     handleClose();
-    //   }
-    // };
-
     document.addEventListener("mousedown", handleClickOutside);
-
-    // document.addEventListener("keydown", handleEscKey);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      // document.removeEventListener("keydown", handleEscKey);
     };
   }, [isOpen, loading, fetchingGST]);
 
@@ -66,7 +57,6 @@ const AddClientWithGSTModal = ({ isOpen, onClose, getAllClientData }) => {
     // GST Number
     if (name === "gst_number") {
       updatedValue = value.toUpperCase().slice(0, 15);
-
       if (updatedValue !== formData.gst_number) {
         setGstFetched(false);
         setFormData((prev) => ({
@@ -178,7 +168,6 @@ const AddClientWithGSTModal = ({ isOpen, onClose, getAllClientData }) => {
       }));
 
       setGstFetched(true);
-
       toast.success("GST details fetched successfully");
     } catch (error) {
       toast.error(
@@ -192,12 +181,6 @@ const AddClientWithGSTModal = ({ isOpen, onClose, getAllClientData }) => {
   // Save Client
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // if (!gstFetched) {
-    //   toast.error("Please fetch GST details first");
-    //   return;
-    // }
-
     if (formData.client_contact.length !== 10) {
       toast.error("Please enter a valid 10-digit contact number");
       return;
@@ -270,7 +253,6 @@ const AddClientWithGSTModal = ({ isOpen, onClose, getAllClientData }) => {
             <label className="mb-1 block text-sm font-semibold text-gray-700">
               GST Number
             </label>
-
             <div className="flex gap-2">
               <input
                 type="text"
@@ -282,7 +264,6 @@ const AddClientWithGSTModal = ({ isOpen, onClose, getAllClientData }) => {
                 disabled={urv}
                 className={`min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-2.5 uppercase focus:outline-none focus:ring-2 focus:ring-blue-400 ${urv ? "bg-gray-300" : "bg-white"}`}
               />
-
               <button
                 type="button"
                 onClick={handleFetchGST}
@@ -334,7 +315,6 @@ const AddClientWithGSTModal = ({ isOpen, onClose, getAllClientData }) => {
             <label className="mb-1 block text-sm font-semibold text-gray-700">
               Client Contact *
             </label>
-
             <input
               type="tel"
               name="client_contact"
@@ -353,7 +333,6 @@ const AddClientWithGSTModal = ({ isOpen, onClose, getAllClientData }) => {
             <label className="mb-1 block text-sm font-semibold text-gray-700">
               Client Address *
             </label>
-
             <textarea
               name="client_address"
               value={formData.client_address}
@@ -411,7 +390,6 @@ const AddClientWithGSTModal = ({ isOpen, onClose, getAllClientData }) => {
             >
               Cancel
             </button>
-
             <button
               type="submit"
               disabled={loading || fetchingGST}

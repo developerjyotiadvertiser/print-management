@@ -71,24 +71,6 @@ const AddPrinterMediaModel = ({
     onMediaClose();
   };
 
-  // CLOSE OUTSIDE
-
-  // useEffect(() => {
-  //   if (!isMediaOpen) return;
-
-  //   const handleClickOutside = (e) => {
-  //     if (modalRef.current && !modalRef.current.contains(e.target)) {
-  //       handlePrintMediaClose();
-  //     }
-  //   };
-
-  //   document.addEventListener("mousedown", handleClickOutside);
-
-  //   return () => {
-  //     document.removeEventListener("mousedown", handleClickOutside);
-  //   };
-  // }, [isMediaOpen, loading]);
-
   if (!isMediaOpen) return null;
 
   return (
@@ -112,17 +94,6 @@ const AddPrinterMediaModel = ({
               <IoClose className="text-2xl" />
             </button>
           </div>
-
-          {/* <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setIsMediaItemModalOpen(true)}
-              className="mb-1 flex items-center gap-2 px-3 py-1 bg-green-500 rounded-lg text-white hover:bg-green-600 transition text-md font-bold"
-              title=""
-            >
-              +
-            </button>
-          </div> */}
 
           <form onSubmit={handleSubmit}>
             {/* PRINTER NAME */}
@@ -204,7 +175,6 @@ const AddPrinterMediaModel = ({
         onItemClose={() => setIsMediaItemModalOpen(false)}
         getAllMediaMaster={getAllMediaMaster}
         mediaType={mediaType}
-        // getAllMediaType={getAllMediaType}
       />
     </>
   );

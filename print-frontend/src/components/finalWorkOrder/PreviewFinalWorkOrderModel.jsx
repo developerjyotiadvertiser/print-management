@@ -92,7 +92,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
 
   const capturePreview = async () => {
     const element = previewRef.current;
-
     if (!element) {
       throw new Error("Work order preview is not available.");
     }
@@ -144,10 +143,8 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
   const downloadImage = async () => {
     try {
       setDownloading("image");
-
       const canvas = await capturePreview();
       const imageData = canvas.toDataURL("image/png");
-
       const link = document.createElement("a");
       link.download = `Work-Order-${orderNumber}.png`;
       link.href = imageData;
@@ -167,7 +164,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
       setDownloading("pdf");
       const canvas = await capturePreview();
       const imageData = canvas.toDataURL("image/png");
-
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
@@ -198,7 +194,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
       while (remainingHeight > 0) {
         pdf.addPage();
         position = margin - (contentHeight - remainingHeight);
-
         pdf.addImage(
           imageData,
           "PNG",
@@ -237,7 +232,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
               Preview and download the work order.
             </p>
           </div>
-
           <button
             type="button"
             onClick={onClose}
@@ -264,7 +258,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
                   <h1 className="font-custom text-3xl font-bold">
                     JYOTI ADVERTISERS
                   </h1>
-                  {/* <p className="mt-1 text-sm text-gray-600">Work Order</p> */}
                   <p className="mt-1 text-[12px] leading-3.75">
                     Sukheja Tower, Wright Town, Jabalpur, 482001 (M. P.),
                     <br />
@@ -289,10 +282,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
 
             {/* Printer Details */}
             <div className="my-2 rounded-lg border border-gray-200 bg-white p-3">
-              {/* <h3 className="mb-2 text-center text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                Printer Details
-              </h3> */}
-
               <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                 {/* Name */}
                 <div className="min-w-0">
@@ -334,7 +323,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="bg-gray-100">
-                  {/* <th className="border border-gray-300 p-2">#</th> */}
                   <th className="border border-gray-300 p-2">JC Number</th>
                   <th className="border border-gray-300 p-2">Media</th>
                   <th className="border border-gray-300 p-2">Size</th>
@@ -375,10 +363,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
 
                       return (
                         <tr key={`${item.woi_id ?? index}-${mediaIndex}`}>
-                          {/* <td className="border border-gray-300 p-2">
-                            {index + 1}
-                          </td> */}
-
                           <td className="border border-gray-300 p-2">
                             <p className="font-semibold">
                               {item.woi_jc_number ||
@@ -386,15 +370,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
                                 item.woi_id ||
                                 "-"}
                             </p>
-
-                            {/* {imagePath && (
-                              <img
-                                crossOrigin="anonymous"
-                                src={getImageUrl(imagePath)}
-                                alt="Creative"
-                                className="mt-2 h-12 w-16 rounded border object-cover"
-                              />
-                            )} */}
                           </td>
 
                           <td className="border border-gray-300 p-2">
@@ -525,14 +500,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
             <FiDownload />
             {downloading === "pdf" ? "Generating PDF..." : "Download PDF"}
           </button>
-
-          {/* <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border px-4 py-2.5 text-sm hover:bg-gray-50"
-          >
-            Close
-          </button> */}
         </div>
       </div>
     </div>
