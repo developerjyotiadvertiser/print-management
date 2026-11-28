@@ -605,7 +605,8 @@ const UpdateChallanModel = ({
                             value={print.pci_print_id}
                             onChange={(e) => handlePrintSelection(index, e)}
                             required
-                            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                            disabled
+                            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-100"
                           >
                             <option value="">Select Print ID</option>
                             {printRecords?.map((item) => (

@@ -109,9 +109,7 @@ const UpdatePrinterMasterModel = ({
     };
   };
 
-  // --------------------------------
   // FETCH GST DETAILS
-  // --------------------------------
   const handleFetchGST = async () => {
     const gstNumber = formData.pm_gst_number.trim().toUpperCase();
 
@@ -138,17 +136,13 @@ const UpdatePrinterMasterModel = ({
 
       const gstData = response.data.data;
 
-      // --------------------------------
       // VERIFY GST NUMBER
-      // --------------------------------
       if (gstData?.gstIdentificationNumber?.toUpperCase() !== gstNumber) {
         toast.error("GST number does not match API response");
         return;
       }
 
-      // --------------------------------
       // CHECK GST STATUS
-      // --------------------------------
       if (gstData?.gstnStatus?.toLowerCase() !== "active") {
         toast.error(
           `GST registration status: ${gstData?.gstnStatus || "Unknown"}`,
@@ -156,9 +150,7 @@ const UpdatePrinterMasterModel = ({
         return;
       }
 
-      // --------------------------------
       // MAP DETAILS
-      // --------------------------------
       const details = mapGSTDetails(gstData);
       setFormData((prev) => ({
         ...prev,
@@ -177,9 +169,7 @@ const UpdatePrinterMasterModel = ({
     }
   };
 
-  // --------------------------------
   // SUBMIT
-  // --------------------------------
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -231,17 +221,13 @@ const UpdatePrinterMasterModel = ({
     }
   };
 
-  // --------------------------------
   // CLOSE MODAL
-  // --------------------------------
   const handleClose = () => {
     if (loading || fetchingGST) return;
     onPrintMasterClose();
   };
 
-  // --------------------------------
   // CLOSE OUTSIDE
-  // --------------------------------
   useEffect(() => {
     if (!isPrintMasterOpen) return;
     const handleClickOutside = (e) => {
@@ -287,7 +273,6 @@ const UpdatePrinterMasterModel = ({
             <label className="mb-1 block text-sm font-semibold text-gray-700">
               GST Number
             </label>
-
             <div className="flex gap-2">
               <input
                 type="text"
@@ -327,7 +312,6 @@ const UpdatePrinterMasterModel = ({
             <label className="mb-1 block text-sm font-semibold text-gray-700">
               Name *
             </label>
-
             <input
               type="text"
               name="printer_name"
@@ -344,7 +328,6 @@ const UpdatePrinterMasterModel = ({
             <label className="mb-1 block text-sm font-semibold text-gray-700">
               Address *
             </label>
-
             <textarea
               name="pm_address"
               value={formData.pm_address}
@@ -362,7 +345,6 @@ const UpdatePrinterMasterModel = ({
               <label className="mb-1 block text-sm font-semibold text-gray-700">
                 PAN Number
               </label>
-
               <input
                 type="text"
                 name="pm_pan_number"
@@ -378,7 +360,6 @@ const UpdatePrinterMasterModel = ({
               <label className="mb-1 block text-sm font-semibold text-gray-700">
                 Pincode *
               </label>
-
               <input
                 type="text"
                 name="pm_pincode"
@@ -397,7 +378,6 @@ const UpdatePrinterMasterModel = ({
             <label className="mb-1 block text-sm font-semibold text-gray-700">
               Status *
             </label>
-
             <select
               name="pm_status"
               value={formData.pm_status}
@@ -420,7 +400,6 @@ const UpdatePrinterMasterModel = ({
             >
               Cancel
             </button>
-
             <button
               type="submit"
               disabled={loading || fetchingGST}

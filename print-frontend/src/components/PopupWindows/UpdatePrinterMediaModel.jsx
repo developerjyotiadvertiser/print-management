@@ -13,8 +13,6 @@ const UpdatePrinterMediaModel = ({
   const modalRef = useRef();
   const apiUrl = import.meta.env.VITE_API_URL;
 
-  console.log("selected 16", selected);
-
   const [formData, setFormData] = useState({
     pmm_media: "",
     pmm_price: "",
@@ -32,21 +30,16 @@ const UpdatePrinterMediaModel = ({
     }
   }, [selected]);
 
-  // --------------------------------
   // HANDLE INPUT CHANGE
-  // --------------------------------
   const handleChange = (e) => {
     const { name, value } = e.target;
-
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
 
-  // --------------------------------
   // SUBMIT
-  // --------------------------------
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -72,19 +65,14 @@ const UpdatePrinterMediaModel = ({
     }
   };
 
-  // --------------------------------
   // CLOSE MODAL
-  // --------------------------------
   const handleClose = () => {
     onMediaClose();
   };
 
-  // --------------------------------
   // CLOSE OUTSIDE
-  // --------------------------------
   useEffect(() => {
     if (!isMediaOpen) return;
-
     const handleClickOutside = (e) => {
       if (modalRef.current && !modalRef.current.contains(e.target)) {
         handleClose();
@@ -111,7 +99,6 @@ const UpdatePrinterMediaModel = ({
           <h2 className="text-xl font-semibold text-blue-800">
             Add Printer Media
           </h2>
-
           <button
             type="button"
             onClick={handleClose}
@@ -128,7 +115,6 @@ const UpdatePrinterMediaModel = ({
             <label className="mb-1 block text-sm font-semibold text-gray-700">
               Media Name *
             </label>
-
             <select
               name="pmm_media"
               value={formData.pmm_media}
@@ -152,7 +138,6 @@ const UpdatePrinterMediaModel = ({
               <label className="mb-1 block text-sm font-semibold text-gray-700">
                 Media Price (Per SQ FT)*
               </label>
-
               <input
                 type="text"
                 name="pmm_price"
@@ -175,7 +160,6 @@ const UpdatePrinterMediaModel = ({
             >
               Cancel
             </button>
-
             <button
               type="submit"
               disabled={loading}

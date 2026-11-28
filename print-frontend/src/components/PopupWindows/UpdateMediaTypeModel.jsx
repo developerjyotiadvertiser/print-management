@@ -30,8 +30,6 @@ const UpdateMediaTypeModel = ({
   const [loading, setLoading] = useState(false);
   const [isMediaItemModalOpen, setIsMediaItemModalOpen] = useState(false);
 
-  console.log("33 selected", selected);
-
   useEffect(() => {
     if (!selected) return;
 

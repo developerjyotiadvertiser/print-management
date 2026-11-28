@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FiX, FiDownload, FiFileText, FiImage } from "react-icons/fi";
 import html2canvas from "html2canvas-pro";
 import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
   const previewRef = useRef(null);
@@ -162,52 +163,305 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
   const downloadPDF = async () => {
     try {
       setDownloading("pdf");
-      const canvas = await capturePreview();
-      const imageData = canvas.toDataURL("image/png");
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
         format: "a4",
       });
 
-      const margin = 10;
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      const contentWidth = pageWidth - margin * 2;
-      const contentHeight = (canvas.height * contentWidth) / canvas.width;
-      const usableHeight = pageHeight - margin * 2;
+      const margin = 10;
 
-      let remainingHeight = contentHeight;
-      let position = margin;
-
-      pdf.addImage(
-        imageData,
-        "PNG",
-        margin,
-        position,
-        contentWidth,
-        contentHeight,
-      );
-
-      remainingHeight -= usableHeight;
-
-      while (remainingHeight > 0) {
-        pdf.addPage();
-        position = margin - (contentHeight - remainingHeight);
-        pdf.addImage(
-          imageData,
-          "PNG",
+      // Company Header
+      const addHeader = () => {
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(20);
+        pdf.text("JYOTI ADVERTISERS", margin, 18);
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+        pdf.text(
+          "Sukheja Tower, Wright Town, Jabalpur, 482001 (M. P.)",
           margin,
-          position,
-          contentWidth,
-          contentHeight,
+          24,
         );
 
-        remainingHeight -= usableHeight;
+        pdf.text(
+          "Mob: 9111100590 | Website: www.jyotiadvertiser.com",
+          margin,
+          29,
+        );
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(11);
+        pdf.text(`Work Order: ${orderNumber}`, pageWidth - margin, 17, {
+          align: "right",
+        });
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+        pdf.text(
+          `Date: ${formatDate(workOrder.fwo_date)}`,
+          pageWidth - margin,
+          23,
+          { align: "right" },
+        );
+
+        pdf.text(
+          `Status: ${workOrder.fwo_status?.toUpperCase() || "-"}`,
+          pageWidth - margin,
+          29,
+          { align: "right" },
+        );
+
+        pdf.setLineWidth(0.5);
+        pdf.line(margin, 34, pageWidth - margin, 34);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(10);
+        pdf.text(`Printer: ${printer?.printer_name || "-"}`, margin, 41);
+        pdf.text(`GSTIN: ${printer?.pm_gst_number || "-"}`, margin, 47);
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+        pdf.text(`Address: ${printer?.pm_address || "-"}`, margin, 53, {
+          maxWidth: pageWidth - margin * 2,
+        });
+      };
+
+      let tableRowsCounter = 1;
+
+      // Prepare work item rows
+      const tableRows = workItems.flatMap((item) => {
+        const mediaItems = getMediaItems(item);
+        const rows = mediaItems.length ? mediaItems : [item];
+
+        return rows.map((media) => {
+          const area =
+            Number(
+              media.woim_area ??
+                media.woi_area ??
+                media.area ??
+                (rows.length === 1 ? getArea(item) : 0),
+            ) || 0;
+
+          const rate =
+            Number(media.pmm_price ?? media.price ?? media.rate) || 0;
+
+          const amount = rows.length > 1 ? area * rate : getAmount(item);
+
+          return [
+            String(tableRowsCounter++),
+            formatDate(item?.woi_work_allot_date),
+            [
+              media.pmm_media ||
+                media.mm_media ||
+                item.woi_media ||
+                item.woi_creative ||
+                "-",
+              media.woim_creative || media.creative
+                ? `Creative: ${media.woim_creative || media.creative}`
+                : "",
+              `JC: ${item.woi_jc_number || item.jc_number || item.woi_id || "-"}`,
+            ]
+              .filter(Boolean)
+              .join("\n"),
+            `${media.woim_size_width ?? media.woi_size_width ?? item.woi_size_width ?? "-"} x ${
+              media.woim_size_height ??
+              media.woi_size_height ??
+              item.woi_size_height ??
+              "-"
+            } ${media.woim_unit || media.woi_unit || item.woi_unit || "Feet"}`,
+            String(
+              media.woim_quantity ??
+                media.woi_quantity ??
+                item.woi_quantity ??
+                "-",
+            ),
+            `${area.toFixed(2)} Sq.Ft`,
+            `Rs. ${formatAmount(rate)}`,
+            `Rs. ${formatAmount(amount)}`,
+          ];
+        });
+      });
+
+      // Draw first page header
+      // addHeader();
+
+      autoTable(pdf, {
+        startY: 59,
+
+        head: [
+          [
+            "Sr.",
+            "Date",
+            "Media / Creative / JC",
+            "Size",
+            "Qty",
+            "Area",
+            "Rate / Sq.Ft",
+            "Amount (Rs.)",
+          ],
+        ],
+
+        body: tableRows,
+
+        theme: "grid",
+
+        margin: {
+          top: 59, // Important: reserve space for header on every page
+          left: margin,
+          right: margin,
+          bottom: 15,
+        },
+
+        styles: {
+          font: "helvetica",
+          fontSize: 8,
+          cellPadding: 3,
+          overflow: "linebreak",
+          valign: "middle",
+          lineColor: [180, 180, 180],
+          lineWidth: 0.2,
+        },
+
+        headStyles: {
+          fillColor: [235, 235, 235],
+          textColor: [0, 0, 0],
+          fontStyle: "bold",
+          halign: "center",
+        },
+
+        columnStyles: {
+          0: { cellWidth: 10, halign: "center" },
+          1: { cellWidth: 22 },
+          2: { cellWidth: 43 },
+          3: { cellWidth: 25 },
+          4: { cellWidth: 12, halign: "center" },
+          5: { cellWidth: 25 },
+          6: { cellWidth: 25, halign: "right" },
+          7: { cellWidth: 30, halign: "right" },
+        },
+
+        showHead: "everyPage",
+
+        // IMPORTANT: Draw header BEFORE table content
+        willDrawPage: () => {
+          addHeader();
+        },
+      });
+
+      // Summary on the last page
+      let finalY = pdf.lastAutoTable.finalY + 10;
+
+      // If summary doesn't fit, create another page
+      if (finalY + 45 > pageHeight - 15) {
+        pdf.addPage();
+        addHeader();
+        finalY = 65;
+      }
+
+      const summaryX = pageWidth - margin - 85;
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      pdf.text("Subtotal:", summaryX, finalY);
+      pdf.text(`Rs. ${formatAmount(subtotal)}`, pageWidth - margin, finalY, {
+        align: "right",
+      });
+
+      finalY += 9;
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(12);
+      pdf.text("Grand Total:", summaryX, finalY);
+      pdf.text(`Rs. ${formatAmount(grandTotal)}`, pageWidth - margin, finalY, {
+        align: "right",
+      });
+
+      finalY += 12;
+
+      if (workOrder.fwo_remarks) {
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+
+        const remarksLines = pdf.splitTextToSize(
+          `Remarks: ${workOrder.fwo_remarks}`,
+          pageWidth - 120,
+        );
+
+        pdf.text(remarksLines, margin, finalY);
+        finalY += remarksLines.length * 5 + 15;
+      }
+
+      // Terms & Conditions
+      finalY += 5;
+
+      // Top Border
+      pdf.setDrawColor(180, 180, 180);
+      pdf.setLineWidth(0.3);
+      pdf.line(margin, finalY, pageWidth - margin, finalY);
+
+      finalY += 6;
+
+      const terms = [
+        "All work shall be completed as per the approved work order and specifications.",
+        "Any changes in size, quantity, material or specifications will be charged additionally.",
+        "The printer is responsible for maintaining the quality of printing and materials as agreed.",
+        "Any discrepancy in the supplied work must be reported immediately.",
+        "Payment shall be processed as per the mutually agreed terms.",
+      ];
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(10);
+      pdf.text("Terms & Conditions:", margin, finalY);
+
+      finalY += 6;
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(8);
+      terms.forEach((term, index) => {
+        const lines = pdf.splitTextToSize(
+          `${index + 1}. ${term}`,
+          pageWidth - margin * 2,
+        );
+
+        if (finalY + lines.length * 4 > pageHeight - 25) {
+          pdf.addPage();
+          addHeader();
+          finalY = 65;
+        }
+
+        pdf.text(lines, margin, finalY);
+        finalY += lines.length * 4 + 1;
+      });
+
+      finalY += 8;
+
+      // Authorized Signature
+      pdf.line(pageWidth - 65, finalY + 10, pageWidth - margin, finalY + 10);
+      pdf.setFontSize(9);
+      pdf.text("Authorized Signature", pageWidth - 42.5, finalY + 16, {
+        align: "center",
+      });
+
+      // Footer on all pages
+      const totalPages = pdf.internal.getNumberOfPages();
+
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor(130);
+        pdf.text(
+          `Generated by Jyoti Advertisers CRM | Page ${i} of ${totalPages}`,
+          pageWidth / 2,
+          pageHeight - 5,
+          { align: "center" },
+        );
       }
 
       pdf.save(`Work-Order-${orderNumber}.pdf`);
     } catch (error) {
+      console.error("PDF Download Error:", error);
       alert(`Unable to download PDF: ${error.message}`);
     } finally {
       setDownloading("");
@@ -323,11 +577,16 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="bg-gray-100">
-                  <th className="border border-gray-300 p-2">JC Number</th>
+                  <th className="border border-gray-300 p-2">Sr. No.</th>
+                  <th className="border border-gray-300 p-2">Date</th>
                   <th className="border border-gray-300 p-2">Media</th>
                   <th className="border border-gray-300 p-2">Size</th>
                   <th className="border border-gray-300 p-2">Qty</th>
                   <th className="border border-gray-300 p-2">Area</th>
+                  <th className="border border-gray-300 p-2">
+                    Rate <br />
+                    (per sq.ft)
+                  </th>
                   <th className="border border-gray-300 p-2 text-right">
                     Amount (₹)
                   </th>
@@ -336,59 +595,83 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
 
               <tbody>
                 {workItems.length > 0 ? (
-                  workItems.map((item, index) => {
-                    const mediaItems = getMediaItems(item);
-                    const rows = mediaItems.length ? mediaItems : [item];
+                  workItems
+                    .flatMap((item, index) => {
+                      const mediaItems = getMediaItems(item);
+                      const rows = mediaItems.length ? mediaItems : [item];
 
-                    return rows.map((media, mediaIndex) => {
-                      const area =
-                        Number(
-                          media.woim_area ??
-                            media.woi_area ??
-                            media.area ??
-                            (rows.length === 1 ? getArea(item) : 0),
-                        ) || 0;
+                      return rows.map((media) => {
+                        const area =
+                          Number(
+                            media.woim_area ??
+                              media.woi_area ??
+                              media.area ??
+                              (rows.length === 1 ? getArea(item) : 0),
+                          ) || 0;
 
-                      const rate =
-                        Number(media.pmm_price ?? media.price ?? media.rate) ||
-                        0;
+                        const rate =
+                          Number(
+                            media.pmm_price ?? media.price ?? media.rate,
+                          ) || 0;
 
-                      const amount =
-                        rows.length > 1 ? area * rate : getAmount(item);
+                        const amount =
+                          rows.length > 1 ? area * rate : getAmount(item);
 
-                      const imagePath =
-                        media.woim_creative_image ||
-                        media.creative_image ||
-                        media.image_url;
+                        const imagePath =
+                          media.woim_creative_image ||
+                          media.creative_image ||
+                          media.image_url;
+
+                        return {
+                          item,
+                          media,
+                          area,
+                          rate,
+                          amount,
+                          imagePath,
+                          parentIndex: index,
+                        };
+                      });
+                    })
+                    .map((row, index) => {
+                      const { item, media, area, rate, amount } = row;
 
                       return (
-                        <tr key={`${item.woi_id ?? index}-${mediaIndex}`}>
+                        <tr key={`${item.woi_id ?? row.parentIndex}-${index}`}>
+                          {/* Serial Number */}
+                          <td className="border border-gray-300 p-2">
+                            <p className="font-semibold">{index + 1}</p>
+                          </td>
                           <td className="border border-gray-300 p-2">
                             <p className="font-semibold">
-                              {item.woi_jc_number ||
-                                item.jc_number ||
-                                item.woi_id ||
-                                "-"}
+                              {formatDate(item?.woi_work_allot_date)}
                             </p>
                           </td>
-
+                          {/* Media / Creative / JC Number */}
                           <td className="border border-gray-300 p-2">
-                            <p className="">
+                            <p>
                               {media.pmm_media ||
                                 media.mm_media ||
                                 item.woi_media ||
                                 item.woi_creative ||
-                                "-hhh"}
+                                "-"}
                             </p>
-
                             {(media.woim_creative || media.creative) && (
-                              <p className="mt-1 text-gray-500">
+                              <span className="mt-1 text-gray-500">
                                 Creative:{" "}
                                 {media.woim_creative || media.creative}
-                              </p>
+                              </span>
                             )}
+                            ,{" "}
+                            <span className="font-semibold">
+                              {item.woi_jc_number ||
+                                item.jc_number ||
+                                item.woi_id ||
+                                "-"}
+                            </span>
                           </td>
 
+                          {/* Size */}
                           <td className="border border-gray-300 p-2">
                             {media.woim_size_width ??
                               media.woi_size_width ??
@@ -405,6 +688,7 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
                               "Feet"}
                           </td>
 
+                          {/* Quantity */}
                           <td className="border border-gray-300 p-2">
                             {media.woim_quantity ??
                               media.woi_quantity ??
@@ -412,18 +696,23 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
                               "-"}
                           </td>
 
+                          {/* Area & Rate */}
                           <td className="border border-gray-300 p-2">
-                            {area.toFixed(2)} Sq.Ft <br />({media?.pmm_price}
-                            /Sq.Ft)
+                            {area.toFixed(2)} Sq.Ft
                           </td>
 
+                          {/* Amount */}
+                          <td className="border border-gray-300 p-2 text-right">
+                            ₹{rate}/Sq.Ft
+                          </td>
+
+                          {/* Amount */}
                           <td className="border border-gray-300 p-2 text-right">
                             {formatAmount(amount)}
                           </td>
                         </tr>
                       );
-                    });
-                  })
+                    })
                 ) : (
                   <tr>
                     <td
@@ -444,34 +733,58 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
                   <span className="text-gray-600">Subtotal</span>
                   <span>₹{formatAmount(subtotal)}</span>
                 </div>
-
                 <div className="flex justify-between gap-4 border-t-2 border-gray-800 pt-3 text-base font-bold">
                   <span>Grand Total</span>
                   <span>₹{formatAmount(grandTotal)}</span>
                 </div>
               </div>
             </div>
-            <div className="mt-2 grid grid-cols-4 gap-4  border-t border-gray-300 pt-3">
-              {/* Remarks - 3 columns */}
-              <div className="col-span-3">
+            <div className="">
+              {/* Terms & Conditions, Remarks & Signature */}
+              <div className="mt-4 border-t border-gray-300 pt-3">
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wide">
+                  Terms & Conditions
+                </h3>
+                <ol className="list-decimal space-y-1 pl-5 text-[10px] leading-4 text-gray-600">
+                  <li>
+                    Any expense additionally to the above will not be
+                    entertained unless it is approved.
+                  </li>
+                  <li>
+                    The cost indicated is for satisfactory supply / Excution any
+                    deviation default of supply / supply on time / services.
+                    amount will be subject to deduction on prorate basis.
+                  </li>
+                  <li>
+                    Payment should be done after 60 days of complition / supply
+                    / installation of job.
+                  </li>
+                  <li>
+                    Please enclose W.O. No. with your bill and soecify work.
+                  </li>
+                  <li>All disputes are subject to Jabalpur Jurisdiction.</li>
+                  <li>
+                    Payment shall be processed as per the mutually agreed terms.
+                  </li>
+                  <li>GST extra as per actual.</li>
+                </ol>
+
                 {workOrder.fwo_remarks && (
-                  <div>
-                    <p className="whitespace-pre-wrap text-sm text-gray-600">
+                  <div className="mt-3">
+                    <p className="whitespace-pre-wrap text-xs text-gray-600">
                       <span className="font-semibold">Remarks:</span>{" "}
                       {workOrder.fwo_remarks}
                     </p>
                   </div>
                 )}
-              </div>
 
-              {/* Signature - 1 column */}
-              <div className="col-span-1">
-                <div className="mt-16 border-t border-gray-400 pt-2 text-center text-xs">
-                  Authorized Signature
+                <div className="mt-10 flex justify-end">
+                  <div className="w-48 border-t border-gray-400 pt-2 text-center text-xs">
+                    Authorized Signature
+                  </div>
                 </div>
               </div>
             </div>
-
             <p className="mt-8 text-center text-[10px] text-gray-400">
               Generated by Jyoti Advertisers CRM
             </p>

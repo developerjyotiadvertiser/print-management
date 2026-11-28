@@ -12,10 +12,7 @@ const getTodayDate = () => {
   return `${year}-${month}-${day}`;
 };
 
-// --------------------------------------------------
 // CREATE EMPTY MEDIA ITEM
-// --------------------------------------------------
-
 const createEmptyMedia = (mediaName = "") => ({
   woim_id: null,
   woim_media: mediaName,
@@ -53,10 +50,7 @@ const UpdateWorkItemsModel = ({
   const [mediaItems, setMediaItems] = useState([createEmptyMedia()]);
   const [loading, setLoading] = useState(false);
 
-  // =========================================================
   // LOAD SELECTED WORK ITEM
-  // =========================================================
-
   useEffect(() => {
     if (!isItemOpen || !selectedWorkItem) return;
     let jcNumber = selectedWorkItem?.woi_jc_number || "";
@@ -76,10 +70,7 @@ const UpdateWorkItemsModel = ({
       woi_status: selectedWorkItem?.woi_status || "Allotted",
     });
 
-    // --------------------------------------------------------
     // LOAD MEDIA ITEMS
-    // --------------------------------------------------------
-
     let existingMedia = selectedWorkItem?.media_items || [];
 
     // In case API returns JSON string
@@ -130,20 +121,14 @@ const UpdateWorkItemsModel = ({
     setMediaItems(formattedMedia);
   }, [isItemOpen, selectedWorkItem, apiUrl]);
 
-  // =========================================================
   // CLOSE MODAL
-  // =========================================================
-
   const handleClose = () => {
     if (!loading) {
       onItemClose();
     }
   };
 
-  // =========================================================
   // ESC KEY
-  // =========================================================
-
   useEffect(() => {
     if (!isItemOpen) return;
     const handleEscKey = (e) => {
@@ -158,10 +143,7 @@ const UpdateWorkItemsModel = ({
     };
   }, [isItemOpen, loading]);
 
-  // =========================================================
   // PARENT FIELD CHANGE
-  // =========================================================
-
   const handleParentChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -170,10 +152,7 @@ const UpdateWorkItemsModel = ({
     }));
   };
 
-  // =========================================================
   // MEDIA FIELD CHANGE
-  // =========================================================
-
   const handleMediaChange = (index, e) => {
     const { name, value } = e.target;
     setMediaItems((prev) =>
@@ -188,10 +167,7 @@ const UpdateWorkItemsModel = ({
     );
   };
 
-  // =========================================================
   // CALCULATE MEDIA AREA
-  // =========================================================
-
   useEffect(() => {
     setMediaItems((prev) =>
       prev.map((item) => {
@@ -255,10 +231,7 @@ const UpdateWorkItemsModel = ({
     ),
   ]);
 
-  // =========================================================
   // ADD MEDIA
-  // =========================================================
-
   const handleAddMedia = () => {
     setMediaItems((prev) => {
       const selectedMedia = prev[0]?.woim_media || "";
@@ -266,10 +239,7 @@ const UpdateWorkItemsModel = ({
     });
   };
 
-  // =========================================================
   // REMOVE MEDIA
-  // =========================================================
-
   const handleRemoveMedia = (index) => {
     if (mediaItems.length === 1) {
       toast.error("At least one media item is required.");
@@ -279,10 +249,7 @@ const UpdateWorkItemsModel = ({
     setMediaItems((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
   };
 
-  // =========================================================
   // IMAGE CHANGE
-  // =========================================================
-
   const handleImageChange = (index, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -301,7 +268,6 @@ const UpdateWorkItemsModel = ({
     }
 
     const previewUrl = URL.createObjectURL(file);
-
     setMediaItems((prev) =>
       prev.map((item, itemIndex) => {
         if (itemIndex !== index) {
@@ -322,10 +288,7 @@ const UpdateWorkItemsModel = ({
     );
   };
 
-  // =========================================================
   // REMOVE / CLEAR IMAGE
-  // =========================================================
-
   const handleRemoveImage = (index) => {
     setMediaItems((prev) =>
       prev.map((item, itemIndex) => {
@@ -347,22 +310,15 @@ const UpdateWorkItemsModel = ({
     );
   };
 
-  // =========================================================
   // SUBMIT UPDATE
-  // =========================================================
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!selectedWorkItem?.woi_id) {
       toast.error("Work item ID not found.");
       return;
     }
 
-    // -------------------------------------------------------
     // VALIDATE MEDIA
-    // -------------------------------------------------------
-
     if (!mediaItems.length) {
       toast.error("Please add at least one media item.");
       return;
@@ -396,16 +352,10 @@ const UpdateWorkItemsModel = ({
     try {
       setLoading(true);
 
-      // =====================================================
       // FORM DATA
-      // =====================================================
-
       const formDataToSend = new FormData();
 
-      // -----------------------------------------------------
       // PARENT DATA
-      // -----------------------------------------------------
-
       formDataToSend.append("woi_jc_number", `JC-${formData.woi_jc_number}`);
       formDataToSend.append(
         "woi_work_allot_date",
@@ -414,10 +364,7 @@ const UpdateWorkItemsModel = ({
       formDataToSend.append("woi_printer_name", formData.woi_printer_name);
       formDataToSend.append("woi_status", formData.woi_status);
 
-      // =====================================================
       // MEDIA DATA
-      // =====================================================
-
       const mediaPayload = mediaItems.map((media) => ({
         woim_id: media.woim_id || null,
         woim_media: media.woim_media,
@@ -437,12 +384,8 @@ const UpdateWorkItemsModel = ({
 
       formDataToSend.append("media_items", JSON.stringify(mediaPayload));
 
-      // =====================================================
       // IMAGES
-      // =====================================================
-
       const imageIndexes = [];
-
       mediaItems.forEach((media, index) => {
         if (media.imageFile) {
           formDataToSend.append("woi_creative_images", media.imageFile);
@@ -455,10 +398,7 @@ const UpdateWorkItemsModel = ({
         JSON.stringify(imageIndexes),
       );
 
-      // =====================================================
       // API REQUEST
-      // =====================================================
-
       const response = await axios.put(
         `${apiUrl}/api/work-items/update-work-items/${selectedWorkItem.woi_id}`,
         formDataToSend,
@@ -486,10 +426,7 @@ const UpdateWorkItemsModel = ({
     }
   };
 
-  // =========================================================
   // CLEANUP OBJECT URLS
-  // =========================================================
-
   useEffect(() => {
     return () => {
       mediaItems.forEach((item) => {
@@ -500,10 +437,7 @@ const UpdateWorkItemsModel = ({
     };
   }, [mediaItems]);
 
-  // =========================================================
   // RENDER
-  // =========================================================
-
   if (!isItemOpen) return null;
 
   return (
@@ -512,21 +446,16 @@ const UpdateWorkItemsModel = ({
         ref={modalRef}
         className="flex max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
       >
-        {/* ================================================= */}
         {/* HEADER */}
-        {/* ================================================= */}
-
         <div className="flex shrink-0 items-center justify-between border-b px-6 py-4">
           <div>
             <h2 className="text-xl font-semibold text-blue-800">
               Update Work Item
             </h2>
-
             <p className="mt-1 text-sm text-gray-500">
               Update work order and media details
             </p>
           </div>
-
           <button
             type="button"
             onClick={handleClose}
@@ -537,16 +466,10 @@ const UpdateWorkItemsModel = ({
           </button>
         </div>
 
-        {/* ================================================= */}
         {/* SCROLLABLE CONTENT */}
-        {/* ================================================= */}
-
         <div className="overflow-y-auto px-6 py-5">
           <form onSubmit={handleSubmit}>
-            {/* ================================================= */}
             {/* PARENT DETAILS */}
-            {/* ================================================= */}
-
             <div className="rounded-xl border bg-gray-50 p-4">
               <h3 className="mb-4 text-base font-semibold text-gray-800">
                 Work Order Details
@@ -554,17 +477,14 @@ const UpdateWorkItemsModel = ({
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
                 {/* JC Number */}
-
                 <div>
                   <label className="mb-1 block text-sm font-semibold text-gray-700">
                     JC Number *
                   </label>
-
                   <div className="flex">
                     <span className="flex items-center rounded-l-lg border border-r-0 border-gray-300 bg-gray-100 px-3 font-semibold text-gray-700">
                       JC-
                     </span>
-
                     <input
                       type="text"
                       name="woi_jc_number"
@@ -578,12 +498,10 @@ const UpdateWorkItemsModel = ({
                 </div>
 
                 {/* Date */}
-
                 <div>
                   <label className="mb-1 block text-sm font-semibold text-gray-700">
                     Work Allot Date *
                   </label>
-
                   <input
                     type="date"
                     name="woi_work_allot_date"
@@ -595,12 +513,10 @@ const UpdateWorkItemsModel = ({
                 </div>
 
                 {/* Printer */}
-
                 <div>
                   <label className="mb-1 block text-sm font-semibold text-gray-700">
                     Printer Name *
                   </label>
-
                   <input
                     type="text"
                     name="woi_printer_name"
@@ -614,12 +530,10 @@ const UpdateWorkItemsModel = ({
                 </div>
 
                 {/* Status */}
-
                 <div>
                   <label className="mb-1 block text-sm font-semibold text-gray-700">
                     Status *
                   </label>
-
                   <select
                     name="woi_status"
                     value={formData.woi_status}
@@ -634,37 +548,20 @@ const UpdateWorkItemsModel = ({
               </div>
             </div>
 
-            {/* ================================================= */}
             {/* MEDIA SECTION */}
-            {/* ================================================= */}
-
             <div className="mt-6">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-semibold text-gray-800">
                     Media Details
                   </h3>
-
                   <p className="text-sm text-gray-500">
                     Add or update media items for this work order.
                   </p>
                 </div>
-
-                {/* <button
-                  type="button"
-                  onClick={handleAddMedia}
-                  disabled={loading}
-                  className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
-                >
-                  <FiPlus />
-                  Add Print
-                </button> */}
               </div>
 
-              {/* ================================================= */}
               {/* MEDIA ITEMS */}
-              {/* ================================================= */}
-
               <div className="space-y-5">
                 {mediaItems.map((media, index) => (
                   <div
@@ -672,20 +569,17 @@ const UpdateWorkItemsModel = ({
                     className="relative rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
                   >
                     {/* Header */}
-
                     <div className="mb-4 flex items-center justify-between border-b pb-3">
                       <div>
                         <h4 className="font-semibold text-gray-800">
                           Media #{index + 1}
                         </h4>
-
                         {media.woim_id && (
                           <span className="text-xs text-gray-400">
                             ID: {media.woim_id}
                           </span>
                         )}
                       </div>
-
                       <button
                         type="button"
                         onClick={() => handleRemoveMedia(index)}
@@ -699,12 +593,10 @@ const UpdateWorkItemsModel = ({
 
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
                       {/* Media */}
-
                       <div>
                         <label className="mb-1 block text-sm font-semibold text-gray-700">
                           Media *
                         </label>
-
                         <input
                           name="woim_media"
                           value={media.pmm_media || ""}
@@ -715,12 +607,10 @@ const UpdateWorkItemsModel = ({
                       </div>
 
                       {/* Width */}
-
                       <div>
                         <label className="mb-1 block text-sm font-semibold text-gray-700">
                           Width *
                         </label>
-
                         <input
                           type="number"
                           step="0.01"
@@ -735,12 +625,10 @@ const UpdateWorkItemsModel = ({
                       </div>
 
                       {/* Height */}
-
                       <div>
                         <label className="mb-1 block text-sm font-semibold text-gray-700">
                           Height *
                         </label>
-
                         <input
                           type="number"
                           step="0.01"
@@ -755,12 +643,10 @@ const UpdateWorkItemsModel = ({
                       </div>
 
                       {/* Unit */}
-
                       <div>
                         <label className="mb-1 block text-sm font-semibold text-gray-700">
                           Size Unit *
                         </label>
-
                         <select
                           name="woim_unit"
                           value={media.woim_unit}
@@ -769,20 +655,16 @@ const UpdateWorkItemsModel = ({
                           className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
                         >
                           <option value="">Select Unit</option>
-
                           <option value="Feet">Feet</option>
-
                           <option value="Inch">Inch</option>
                         </select>
                       </div>
 
                       {/* Quantity */}
-
                       <div>
                         <label className="mb-1 block text-sm font-semibold text-gray-700">
                           Quantity *
                         </label>
-
                         <input
                           type="number"
                           min="1"
@@ -796,12 +678,10 @@ const UpdateWorkItemsModel = ({
                       </div>
 
                       {/* Area */}
-
                       <div>
                         <label className="mb-1 block text-sm font-semibold text-gray-700">
                           Total Area (SQFT) *
                         </label>
-
                         <input
                           type="number"
                           step="0.01"
@@ -814,12 +694,10 @@ const UpdateWorkItemsModel = ({
                       </div>
 
                       {/* Creative */}
-
                       <div>
                         <label className="mb-1 block text-sm font-semibold text-gray-700">
                           Creative
                         </label>
-
                         <input
                           type="text"
                           name="woim_creative"
@@ -831,18 +709,13 @@ const UpdateWorkItemsModel = ({
                       </div>
                     </div>
 
-                    {/* ================================================= */}
                     {/* IMAGE */}
-                    {/* ================================================= */}
-
                     <div className="mt-5 border-t pt-5">
                       <label className="mb-2 block text-sm font-semibold text-gray-700">
                         Creative Image
                       </label>
-
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                         {/* Preview */}
-
                         {media.imagePreview ? (
                           <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-lg border bg-gray-50">
                             <img
@@ -850,7 +723,6 @@ const UpdateWorkItemsModel = ({
                               alt={`Media ${index + 1}`}
                               className="h-full w-full object-cover"
                             />
-
                             <button
                               type="button"
                               onClick={() => handleRemoveImage(index)}
@@ -864,14 +736,12 @@ const UpdateWorkItemsModel = ({
                           <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 text-gray-400">
                             <div className="text-center">
                               <FiImage className="mx-auto text-3xl" />
-
                               <p className="mt-1 text-xs">No Image</p>
                             </div>
                           </div>
                         )}
 
                         {/* File */}
-
                         <div className="flex-1">
                           <input
                             type="file"
@@ -880,7 +750,6 @@ const UpdateWorkItemsModel = ({
                             disabled={loading}
                             className="block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-700 file:mr-4 file:border-0 file:bg-blue-600 file:px-4 file:py-2.5 file:text-white hover:file:bg-blue-700"
                           />
-
                           <p className="mt-2 text-xs text-gray-500">
                             Maximum file size: 20 MB. New image will replace the
                             existing image.
@@ -904,10 +773,7 @@ const UpdateWorkItemsModel = ({
               </button>
             </div>
 
-            {/* ================================================= */}
             {/* BUTTONS */}
-            {/* ================================================= */}
-
             <div className="mt-6 flex justify-end gap-3 border-t pt-5">
               <button
                 type="button"
@@ -917,7 +783,6 @@ const UpdateWorkItemsModel = ({
               >
                 Cancel
               </button>
-
               <button
                 type="submit"
                 disabled={loading}

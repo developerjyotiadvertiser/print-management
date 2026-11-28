@@ -12,6 +12,7 @@ const AddChallanModel = ({
   printRecords,
   employees,
   onPrintChallan,
+  workItems,
 }) => {
   const modalRef = useRef();
   const initialFormData = {
@@ -26,6 +27,8 @@ const AddChallanModel = ({
     pincode: "",
     prints: [],
   };
+
+  console.log("30 printRecords", workItems);
 
   const initialPrint = {
     pci_print_id: null,
@@ -47,6 +50,9 @@ const AddChallanModel = ({
   const [challanPrintModel, setChallanPrintModel] = useState(false);
   const [selectedPrint, setSelectedPrint] = useState(null);
   const [manualChallan, setManualChallan] = useState(false);
+  const [selectJcNumber, setSelectJcNumber] = useState([]);
+
+  console.log("55 selectJcNumber", selectJcNumber);
 
   const handlePrintModel = (challan) => {
     setSelectedPrint(challan);
@@ -68,6 +74,8 @@ const AddChallanModel = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isOpen, onClose, loading]);
+
+  console.log("78 formdata print", formData.prints);
 
   useEffect(() => {
     const { pci_width, pci_height, pci_size_unit, pci_quantity } = currentPrint;
@@ -500,6 +508,76 @@ const AddChallanModel = ({
                   <h3 className="text-lg font-semibold text-gray-800">
                     Print Details
                   </h3>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">
+                      Select Printer with JC Number
+                    </label>
+
+                    <select
+                      name="selectJcNumber"
+                      value={selectJcNumber?.woi_jc_number || ""}
+                      onChange={(e) => {
+                        const selectedItem = workItems.find(
+                          (item) => item.woi_jc_number === e.target.value,
+                        );
+
+                        setSelectJcNumber(selectedItem || null);
+
+                        // Automatically populate challan items
+                        if (selectedItem) {
+                          const prefilledPrints = selectedItem.media_items?.map(
+                            (item) => {
+                              const width = Number(item.woim_size_width) || 0;
+                              const height = Number(item.woim_size_height) || 0;
+                              const quantity = Number(item.woim_quantity) || 1;
+                              const unit = item.woim_unit || "inch";
+
+                              let area = width * height * quantity;
+
+                              if (unit === "inch") {
+                                area = area / 144;
+                              }
+
+                              return {
+                                pci_print_id: item.woim_id,
+                                pci_description: item.pmm_media || "",
+                                pci_creative: item.woim_creative || "",
+                                pci_height: item.woim_size_height || "",
+                                pci_width: item.woim_size_width || "",
+                                pci_quantity: item.woim_quantity || 1,
+                                pci_size_unit: unit,
+                                pci_area: area.toFixed(2),
+                                pci_location: item.woim_location || "",
+                              };
+                            },
+                          );
+
+                          setFormData((prev) => ({
+                            ...prev,
+                            prints: prefilledPrints || [],
+                          }));
+
+                          setEditingIndex(null);
+                        } else {
+                          setFormData((prev) => ({
+                            ...prev,
+                            prints: [],
+                          }));
+
+                          setEditingIndex(null);
+                        }
+                      }}
+                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
+                    >
+                      <option value="">-- Select --</option>
+
+                      {workItems?.map((item, index) => (
+                        <option key={index} value={item?.woi_jc_number}>
+                          {item?.woi_jc_number} - {item?.printer_name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <div className="flex items-center justify-between gap-2">
                     <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-700">
                       <input
@@ -540,10 +618,17 @@ const AddChallanModel = ({
                           className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
                         >
                           <option value="">Select Print ID</option>
-                          {printRecords?.map((print) => (
+                          {/* {printRecords?.map((print) => (
                             <option key={print.print_id} value={print.print_id}>
                               {print.print_id} - {print.creative} -{" "}
                               {print.media_type}
+                            </option>
+                          ))} */}
+
+                          {selectJcNumber?.media_items?.map((print) => (
+                            <option key={print.woim_id} value={print.woim_id}>
+                              {print.woim_id} - {print.woim_creative} -{" "}
+                              {print.pmm_media}
                             </option>
                           ))}
                         </select>

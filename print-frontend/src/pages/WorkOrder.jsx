@@ -636,11 +636,12 @@ const WorkOrder = () => {
             {user?.user?.emp_role !== "accountant" && (
               <>
                 <button
-                  onClick={() => setPrinterMasterTable(true)}
+                  onClick={() => setAddModel(true)}
                   className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#00b894] px-5 py-2 text-white transition hover:bg-[#156a58]"
-                  title="Add Printer"
                 >
-                  <BsFillPrinterFill /> Add Printer
+                  <FaPlusSquare />
+                  {/* <FaNetworkWired /> */}
+                  New Job
                 </button>
               </>
             )}
@@ -663,12 +664,11 @@ const WorkOrder = () => {
             {user?.user?.emp_role !== "accountant" && (
               <>
                 <button
-                  onClick={() => setAddModel(true)}
+                  onClick={() => setPrinterMasterTable(true)}
                   className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#00b894] px-5 py-2 text-white transition hover:bg-[#156a58]"
+                  title="Add Printer"
                 >
-                  <FaPlusSquare />
-                  {/* <FaNetworkWired /> */}
-                  New Job
+                  <BsFillPrinterFill /> Add Printer
                 </button>
               </>
             )}

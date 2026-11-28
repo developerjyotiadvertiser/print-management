@@ -34,6 +34,7 @@ const ChallanPage = () => {
   const [endDate, setEndDate] = useState("");
   const [challanPrintModel, setChallanPrintModel] = useState(false);
   const [selectedPrint, setSelectedPrint] = useState(null);
+  const [workItems, setWorkItems] = useState([]);
 
   // PRINT CHALLAN
   const handlePrintModel = (challan) => {
@@ -100,11 +101,30 @@ const ChallanPage = () => {
     }
   };
 
+  const getAllWorkItems = async () => {
+    try {
+      setLoading(true);
+
+      const { data } = await axios.get(
+        `${apiUrl}/api/work-items/get-all-work-items`,
+      );
+
+      setWorkItems(Array.isArray(data?.data?.data) ? data.data?.data : []);
+    } catch (error) {
+      console.error("Error fetching work items:", error);
+
+      toast.error(error?.data?.message || "Failed to fetch work items");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // INITIAL DATA
   useEffect(() => {
     getAllChallanData();
     getAllPrintData();
     getAllClientData();
+    getAllWorkItems();
   }, []);
 
   const formatPrintDate = (date) => {
@@ -324,7 +344,7 @@ const ChallanPage = () => {
     toast.success("Excel file downloaded successfully");
   };
 
-  console.log("challan details", filteredChallanRecords);
+  console.log("347 challan details", ChallanRecords);
 
   return (
     <>
@@ -564,6 +584,7 @@ const ChallanPage = () => {
         employees={employees}
         printRecords={printRecords}
         onPrintChallan={handlePrintModel}
+        workItems={workItems}
       />
 
       {/* CLIENT MASTER */}

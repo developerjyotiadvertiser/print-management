@@ -20,10 +20,7 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
   const [loadingAttachments, setLoadingAttachments] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
 
-  // =========================================================
   // FORMAT DATE
-  // =========================================================
-
   const currentDate = new Date().toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -527,16 +524,12 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
             </button>
           </div>
 
-          {/* =================================================
-              PREVIEW
-          ================================================== */}
-
+          {/* PREVIEW */}
           <div className="flex-1 overflow-auto bg-gray-100 p-5">
             {generating ? (
-              <div className="flex min-h-[300px] items-center justify-center">
+              <div className="flex min-h-75 items-center justify-center">
                 <div className="text-center">
                   <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border border-gray-100 border-t-blue-600" />
-
                   <p className="text-sm text-gray-600">
                     Preparing work order image...
                   </p>
@@ -549,7 +542,7 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                 </div>
               </div>
             ) : (
-              <div className="flex min-h-[300px] items-center justify-center">
+              <div className="flex min-h-75 items-center justify-center">
                 <p className="text-sm text-gray-500">
                   Unable to generate preview.
                 </p>
@@ -557,13 +550,9 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
             )}
           </div>
 
-          {/* =================================================
-              ACTIONS
-          ================================================== */}
-
+          {/* ACTIONS */}
           <div className="flex flex-wrap justify-end gap-3 border-t border-gray-100 px-5 py-4">
             {/* DOWNLOAD */}
-
             <button
               type="button"
               onClick={handleDownload}
@@ -573,23 +562,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
               <FiDownload size={17} />
               Download
             </button>
-
-            {/* SEND EMAIL */}
-
-            {/* <button
-              type="button"
-              onClick={handleEmail}
-              disabled={
-                !imageBlob || generating || sendingEmail || loadingAttachments
-              }
-              className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <FiMail size={17} />
-
-              {loadingAttachments ? "Preparing..." : "Send Email"}
-            </button> */}
-
-            {/* SHARE */}
 
             <button
               type="button"
@@ -605,28 +577,20 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
         </div>
       </div>
 
-      {/* =====================================================
-          EMAIL MODAL
-      ====================================================== */}
-
+      {/* EMAIL MODAL */}
       {emailModal && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-4">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center bg-black/60 p-4">
           <div className="flex max-h-[95vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            {/* =================================================
-                EMAIL HEADER
-            ================================================== */}
-
+            {/* EMAIL HEADER */}
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
               <div>
                 <h3 className="text-lg font-semibold text-gray-800">
                   Send Work Order
                 </h3>
-
                 <p className="text-sm text-gray-500">
                   JC No. {workItem?.woi_jc_number || "-"}
                 </p>
               </div>
-
               <button
                 type="button"
                 onClick={handleCloseEmailModal}
@@ -637,15 +601,9 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
               </button>
             </div>
 
-            {/* =================================================
-                EMAIL BODY
-            ================================================== */}
-
+            {/* EMAIL BODY */}
             <div className="flex-1 overflow-y-auto space-y-4 p-5">
-              {/* =================================================
-                  TO
-              ================================================== */}
-
+              {/* TO */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
                   To <span className="text-red-500">*</span>

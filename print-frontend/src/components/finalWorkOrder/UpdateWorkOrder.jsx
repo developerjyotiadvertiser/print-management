@@ -25,6 +25,7 @@ const UpdateWorkOrder = ({
     fwo_status: "Draft",
     fwo_payment_status: "Unpaid",
     fwo_bill_received: "No",
+    fwo_bill_number: "",
     fwo_remarks: "",
   });
 
@@ -40,6 +41,7 @@ const UpdateWorkOrder = ({
       fwo_status: selectedOrder.fwo_status ?? "Draft",
       fwo_payment_status: selectedOrder.fwo_payment_status ?? "Unpaid",
       fwo_bill_received: selectedOrder.fwo_bill_received ?? "not-received",
+      fwo_bill_number: selectedOrder?.fwo_bill_number,
       fwo_remarks: selectedOrder.fwo_remarks ?? "",
     });
 
@@ -229,6 +231,7 @@ const UpdateWorkOrder = ({
         fwo_status: formData.fwo_status,
         fwo_payment_status: paymentStatus,
         fwo_bill_received: formData?.fwo_bill_received,
+        fwo_bill_number: formData?.fwo_bill_number,
         fwo_remarks: formData.fwo_remarks,
         woi_ids: selectedIds,
       };
@@ -401,7 +404,6 @@ const UpdateWorkOrder = ({
                   ))}
                 </select>
               </div>
-
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   Work Order Date *
@@ -416,7 +418,6 @@ const UpdateWorkOrder = ({
                   className="w-full rounded-lg border border-gray-300 px-3 py-2.5"
                 />
               </div>
-
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   Work Order Status
@@ -450,7 +451,6 @@ const UpdateWorkOrder = ({
                     Select only the items to include in this work order.
                   </p>
                 </div>
-
                 <div className="relative">
                   <FiSearch className="absolute left-3 top-3 text-gray-400" />
                   <input
@@ -475,7 +475,7 @@ const UpdateWorkOrder = ({
                   No available work items for this printer.
                 </div>
               ) : (
-                <div className="max-h-90 overflow-auto">
+                <div className="max-h-220 overflow-auto">
                   <table className="w-full min-w-250 text-left text-sm">
                     <thead className="sticky top-0 z-10 bg-gray-100 text-gray-600">
                       <tr>
@@ -567,6 +567,36 @@ const UpdateWorkOrder = ({
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <div className="space-y-4">
                 <h3 className="font-semibold text-gray-800">Payment Details</h3>
+                <div className="flex justify-start gap-2">
+                  <div>
+                    <label className="mb-1 block text-sm text-gray-600">
+                      Bill Received?
+                    </label>
+                    <select
+                      name="fwo_bill_received"
+                      value={formData?.fwo_bill_received}
+                      onChange={handleChange}
+                      className="w-full rounded-lg border px-3 py-2.5"
+                      required
+                    >
+                      <option value="">--select--</option>
+                      <option value="Yes">Yes</option>
+                      <option value="No">No</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm text-gray-600">
+                      Bill Number
+                    </label>
+                    <input
+                      name="fwo_bill_number"
+                      value={formData.fwo_bill_number}
+                      onChange={handleChange}
+                      placeholder="Enter number..."
+                      className="w-full rounded-lg border px-3 py-2.5"
+                    />
+                  </div>
+                </div>
 
                 {selectedOrder?.fwo_status === "Finalized" && (
                   <>
@@ -574,7 +604,6 @@ const UpdateWorkOrder = ({
                       <label className="mb-1 block text-sm font-medium text-gray-700">
                         Bill Status *
                       </label>
-
                       <select
                         name="fwo_bill_received"
                         value={formData.fwo_bill_received}
@@ -608,7 +637,6 @@ const UpdateWorkOrder = ({
                 <h3 className="mb-4 font-semibold text-gray-800">
                   Work Order Summary
                 </h3>
-
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between gap-4 border-t pt-3 text-base font-bold">
                     <span>Total</span>

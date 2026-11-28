@@ -65,8 +65,6 @@ const FinalWorkOrders = () => {
         `${apiUrl}/api/final-work-order/get-final-work-orders`,
       );
 
-      console.log("54 data", data);
-
       setWorkOrders(data?.data?.data || []);
       setLoading(false);
     } catch (error) {
@@ -454,7 +452,7 @@ const FinalWorkOrders = () => {
               onClick={() => setIsFwoOpen(true)}
               className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#43c09c] px-5 py-2 text-white transition hover:bg-[#35b08d]"
             >
-              <LiaFirstOrderAlt /> Add Order
+              + New Order
             </button>
           </div>
         </div>
@@ -742,7 +740,8 @@ const FinalWorkOrders = () => {
 
                     <td className="px-5 py-4 text-gray-700">
                       {item?.fwo_bill_received || "-"}
-                      <br /> <small>({item?.fwo_br_date})</small>
+                      <br />{" "}
+                      <small>Bill No. : {item?.fwo_bill_number || "-"}</small>
                     </td>
 
                     <td className="px-5 py-4 text-gray-700">

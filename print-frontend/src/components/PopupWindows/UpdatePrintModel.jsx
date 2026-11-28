@@ -86,15 +86,6 @@ const UpdatePrintModel = ({ isOpen, onClose, getAllPrintData, selected }) => {
     }));
   }, [formData.width, formData.height, formData.size_unit, formData.quantity]);
 
-  // Handle form changes
-  // const handleChange = (e) => {
-  //   const { name, value } = e.target;
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     [name]: value,
-  //   }));
-  // };
-
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -250,16 +241,6 @@ const UpdatePrintModel = ({ isOpen, onClose, getAllPrintData, selected }) => {
             {/* Media Type */}
             <div className="lg:col-span-2 md:col-span-1">
               <label className="block mb-1 font-semibold">Media Type *</label>
-              {/* <input
-                type="text"
-                name="media_type"
-                value={formData.media_type}
-                onChange={handleChange}
-                required
-                readOnly
-                placeholder="Enter unit"
-                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-200"
-              /> */}
               <p className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-200">
                 {selected?.mm_serial_number?.toUpperCase()}-{selected?.mm_media}
                 -{selected?.mm_brand}-{selected?.mm_height}
