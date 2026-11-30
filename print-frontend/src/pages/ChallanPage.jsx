@@ -82,7 +82,6 @@ const ChallanPage = () => {
   const getAllChallanData = async () => {
     try {
       setLoading(true);
-
       const response = await axios.get(`${apiUrl}/api/Challan/get-all-Challan`);
 
       const records = response.data?.data?.success
@@ -90,7 +89,6 @@ const ChallanPage = () => {
         : response.data?.data?.data || [];
 
       setChallanRecords(records);
-
       return records;
     } catch (error) {
       console.error("Error fetching challans:", error);
@@ -111,8 +109,6 @@ const ChallanPage = () => {
 
       setWorkItems(Array.isArray(data?.data?.data) ? data.data?.data : []);
     } catch (error) {
-      console.error("Error fetching work items:", error);
-
       toast.error(error?.data?.message || "Failed to fetch work items");
     } finally {
       setLoading(false);
@@ -150,7 +146,6 @@ const ChallanPage = () => {
   const filteredChallanRecords = useMemo(() => {
     return ChallanRecords.filter((challan) => {
       const searchValue = search.toLowerCase().trim();
-
       const matchesSearch =
         !search ||
         challan?.client_name?.toLowerCase().includes(searchValue) ||
@@ -163,7 +158,6 @@ const ChallanPage = () => {
 
       // Convert challan date to YYYY-MM-DD for filtering
       let challanDate = "";
-
       if (challan?.ch_date) {
         const date = challan.ch_date;
 
@@ -182,9 +176,7 @@ const ChallanPage = () => {
       }
 
       const matchesStartDate = !startDate || challanDate >= startDate;
-
       const matchesEndDate = !endDate || challanDate <= endDate;
-
       return matchesSearch && matchesStartDate && matchesEndDate;
     });
   }, [ChallanRecords, search, startDate, endDate]);
@@ -212,7 +204,6 @@ const ChallanPage = () => {
     );
 
     if (!confirmDelete) return;
-
     try {
       await axios.delete(`${apiUrl}/api/Challan/delete-Challan/${id}`);
       await getAllChallanData();
@@ -258,7 +249,6 @@ const ChallanPage = () => {
           Unit: "-",
           Quantity: 0,
           "Total Area (Sq.Ft)": 0,
-
           "Delivered To": challan?.ch_delivered_to || "-",
           Phone: challan?.ch_phone || "-",
           Remarks: challan?.ch_remark || "-",
@@ -344,15 +334,10 @@ const ChallanPage = () => {
     toast.success("Excel file downloaded successfully");
   };
 
-  console.log("347 challan details", ChallanRecords);
-
   return (
     <>
       <div className="p-6 bg-white rounded-xl shadow-sm sm:mt-18 mt-16">
-        {/* =====================================================
-            HEADER
-        ===================================================== */}
-
+        {/* HEADER */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
           <div>
             <h2 className="text-xl font-semibold text-gray-800">
@@ -440,9 +425,6 @@ const ChallanPage = () => {
           <table className="w-full text-sm text-left">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                {/* <th className="px-5 py-3 font-semibold text-gray-600">
-                  Sr. No.
-                </th> */}
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Challan ID
                 </th>
@@ -450,11 +432,6 @@ const ChallanPage = () => {
                   Client
                 </th>
                 <th className="px-5 py-3 font-semibold text-gray-600">Date</th>
-
-                {/* <th className="px-5 py-3 font-semibold text-gray-600">Phone</th>
-                <th className="px-5 py-3 font-semibold text-gray-600">
-                  Delivered To
-                </th> */}
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Delivered
                 </th>
@@ -491,7 +468,6 @@ const ChallanPage = () => {
                     key={challan?.ch_id || index}
                     className="hover:bg-gray-50 transition"
                   >
-                    {/* <td className="px-5 py-4 text-gray-500">{index + 1}</td> */}
                     <td className="px-5 py-4 font-semibold text-blue-700">
                       {challan?.ch_id || "-"}
                     </td>
@@ -499,16 +475,8 @@ const ChallanPage = () => {
                       {challan?.client_name || "-"}
                     </td>
                     <td className="px-5 py-4 text-gray-600">
-                      {/* {challan?.ch_date?.split(" ")[0] || "-"} */}
                       {formatPrintDate(challan?.ch_date)}
                     </td>
-
-                    {/* <td className="px-5 py-4 text-gray-600">
-                      {challan?.ch_phone || "-"}
-                    </td>
-                    <td className="px-5 py-4 text-gray-600">
-                      {challan?.ch_delivered_to || "-"}
-                    </td> */}
                     <td className="px-5 py-4 text-gray-600 max-w-xs">
                       <p className="truncate">
                         {challan?.ch_delivered_to || "-"}

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import {
-  FiPlus,
   FiEdit,
   FiTrash2,
   FiRefreshCw,
@@ -57,8 +56,6 @@ const AdminDashboard = () => {
     getAllPrintData();
   }, []);
 
-  console.log("print 60", printRecords);
-
   const formatPrintDate = (date) => {
     if (!date) return "";
 
@@ -71,7 +68,6 @@ const AdminDashboard = () => {
     if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(date)) {
       const [datePart, timePart] = date.split(" ");
       const [year, month, day] = datePart.split("-");
-
       return `${day}-${month}-${year} ${timePart}`;
     }
 
@@ -97,7 +93,6 @@ const AdminDashboard = () => {
 
       // Convert print date to YYYY-MM-DD for comparison
       let printDate = "";
-
       if (print?.print_date) {
         const date = print.print_date;
 
@@ -116,7 +111,6 @@ const AdminDashboard = () => {
       }
 
       const matchesStartDate = !startDate || printDate >= startDate;
-
       const matchesEndDate = !endDate || printDate <= endDate;
 
       return (
@@ -192,11 +186,8 @@ const AdminDashboard = () => {
       await axios.delete(`${apiUrl}/api/print/delete-print/${id}`);
 
       setPrintRecords((prev) => prev.filter((print) => print.print_id !== id));
-
       toast.success("Print record deleted successfully");
     } catch (error) {
-      console.log(error);
-
       toast.error(
         error.response?.data?.message || "Failed to delete print record",
       );
@@ -209,7 +200,7 @@ const AdminDashboard = () => {
       return;
     }
 
-    const excelData = filteredPrintRecords.map((print, index) => {
+    const excelData = filteredPrintRecords.map((print) => {
       const totalArea = parseFloat(
         String(print?.total_area ?? 0).replace(/,/g, ""),
       );
@@ -230,7 +221,6 @@ const AdminDashboard = () => {
 
         // IMPORTANT: use converted number
         "Total Area (Sq.Ft)": isNaN(totalArea) ? 0 : totalArea,
-
         Remarks: print?.remarks || "-",
       };
     });
@@ -292,7 +282,7 @@ const AdminDashboard = () => {
                   }}
                   className="flex items-center gap-2 px-8 font-semibold py-2 rounded-lg text-white bg-blue-500 hover:bg-blue-700 transition cursor-pointer text-md"
                 >
-                  {/* <FiPlus /> */}+ New Record
+                  + New Record
                 </button>
               </div>
             </>
@@ -482,7 +472,7 @@ const AdminDashboard = () => {
                     </td>
                     <td className="px-5 py-4 text-gray-600 max-w-xs">
                       <p
-                        className="whitespace-normal break-words leading-6"
+                        className="whitespace-normal wrap-break leading-6"
                         title={print?.remark_one}
                       >
                         {print?.remark_one || "-"}
@@ -566,7 +556,7 @@ const AdminDashboard = () => {
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`min-w-[38px] px-3 py-2 text-sm rounded-lg border transition ${
+                      className={`min-w-9.5 px-3 py-2 text-sm rounded-lg border transition ${
                         currentPage === page
                           ? "bg-blue-600 text-white border-blue-600"
                           : "border-gray-300 text-gray-700 hover:bg-gray-50"

@@ -11,8 +11,6 @@ const PrinterMediaModel = ({
   const modalRef = useRef();
   const [loading, setLoading] = useState(false);
 
-  console.log("14 mediatype", selected);
-
   // CLOSE MODAL
   const handleClose = () => {
     if (loading) return;

@@ -7,7 +7,6 @@ const ImagePreviewModal = ({ isOpen, imageUrl, onClose }) => {
   // Close on ESC
   useEffect(() => {
     if (!isOpen) return;
-
     const handleEscKey = (e) => {
       if (e.key === "Escape") {
         onClose();
@@ -15,7 +14,6 @@ const ImagePreviewModal = ({ isOpen, imageUrl, onClose }) => {
     };
 
     document.addEventListener("keydown", handleEscKey);
-
     return () => {
       document.removeEventListener("keydown", handleEscKey);
     };
@@ -23,7 +21,7 @@ const ImagePreviewModal = ({ isOpen, imageUrl, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-4"
+      className="fixed inset-0 z-9999 flex items-center justify-center bg-black/80 p-4"
       onClick={onClose}
     >
       <div

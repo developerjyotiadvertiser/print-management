@@ -15,35 +15,30 @@ import FloatingUnitConverter from "./utils/FloatingUnitConverter";
 const App = () => {
   const user = useSelector((state) => state?.user?.currentUser);
   const navigate = useNavigate();
-
   const escCount = useRef(0);
   const escTimer = useRef(null);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key !== "Escape") return;
-
       escCount.current += 1;
 
       // If Esc is pressed twice
       if (escCount.current === 2) {
         navigate("/");
         escCount.current = 0;
-
         clearTimeout(escTimer.current);
         return;
       }
 
       // Reset count if second Esc is not pressed quickly
       clearTimeout(escTimer.current);
-
       escTimer.current = setTimeout(() => {
         escCount.current = 0;
       }, 500);
     };
 
     window.addEventListener("keydown", handleKeyDown);
-
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       clearTimeout(escTimer.current);
@@ -93,9 +88,6 @@ const App = () => {
           }
         />
 
-        {/* {user && user?.user?.emp_role !== "employee" && (
-          <Route path="/print-challan" element={<ChallanPage />} />
-        )} */}
         <Route path="/print-challan" element={<ChallanPage />} />
         {user && user?.user?.emp_role !== "employee" && (
           <>

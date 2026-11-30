@@ -621,15 +621,11 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                 />
               </div>
 
-              {/* =================================================
-                  SUBJECT
-              ================================================== */}
-
+              {/* SUBJECT */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
                   Subject
                 </label>
-
                 <input
                   type="text"
                   value={emailData.subject}
@@ -639,15 +635,11 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                 />
               </div>
 
-              {/* =================================================
-                  MESSAGE
-              ================================================== */}
-
+              {/* MESSAGE */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
                   Message
                 </label>
-
                 <textarea
                   rows={4}
                   value={emailData.message}
@@ -657,28 +649,22 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                 />
               </div>
 
-              {/* =================================================
-                  ATTACHMENTS
-              ================================================== */}
-
+              {/* ATTACHMENTS */}
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <label className="block text-sm font-medium text-gray-700">
                     Attachments
                   </label>
-
                   {loadingAttachments && (
                     <span className="text-xs text-gray-500">
                       Loading images...
                     </span>
                   )}
                 </div>
-
                 {loadingAttachments ? (
                   <div className="flex items-center justify-center rounded-lg border border-gray-200 bg-gray-50 p-8">
                     <div className="text-center">
                       <div className="mx-auto mb-2 h-7 w-7 animate-spin rounded-full border border-gray-300 border-t-blue-600" />
-
                       <p className="text-xs text-gray-500">
                         Preparing attachments...
                       </p>
@@ -692,7 +678,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                         className="overflow-hidden rounded-lg border border-gray-200 bg-gray-50"
                       >
                         {/* IMAGE */}
-
                         <div className="flex h-32 items-center justify-center bg-white">
                           <img
                             src={attachment.previewUrl}
@@ -702,7 +687,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                         </div>
 
                         {/* FILE INFO */}
-
                         <div className="border-t border-gray-200 p-2">
                           <p
                             className="truncate text-xs font-medium text-gray-700"
@@ -710,7 +694,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                           >
                             {attachment.name}
                           </p>
-
                           <p className="mt-0.5 text-[11px] text-gray-500">
                             {attachment.type === "work-order"
                               ? "Work Order"
@@ -723,7 +706,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                 ) : (
                   <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-center">
                     <FiImage size={24} className="mx-auto mb-2 text-gray-400" />
-
                     <p className="text-xs text-gray-500">
                       No attachments found.
                     </p>
@@ -732,10 +714,7 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
               </div>
             </div>
 
-            {/* =================================================
-                EMAIL FOOTER
-            ================================================== */}
-
+            {/* EMAIL FOOTER */}
             <div className="flex justify-end gap-3 border-t border-gray-200 px-5 py-4">
               <button
                 type="button"
@@ -745,7 +724,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
               >
                 Cancel
               </button>
-
               <button
                 type="button"
                 onClick={handleSendEmail}
@@ -759,7 +737,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                 className="flex items-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <FiMail size={17} />
-
                 {sendingEmail
                   ? "Sending..."
                   : loadingAttachments
@@ -771,10 +748,7 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
         </div>
       )}
 
-      {/* =====================================================
-          HIDDEN IMAGE GENERATION TABLE
-      ====================================================== */}
-
+      {/* HIDDEN IMAGE GENERATION TABLE */}
       <div
         id="work-order-share-content"
         style={{
@@ -801,35 +775,27 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
               <th rowSpan="2" style={headerStyle}>
                 S.No.
               </th>
-
               <th rowSpan="2" style={headerStyle}>
                 JC No.
               </th>
-
               <th rowSpan="2" style={headerStyle}>
                 Date of Work Allot
               </th>
-
               <th rowSpan="2" style={headerStyle}>
                 Printer Name
               </th>
-
               <th rowSpan="2" style={headerStyle}>
                 Media
               </th>
-
               <th colSpan="2" style={headerStyle}>
                 Size
               </th>
-
               <th rowSpan="2" style={headerStyle}>
                 Qty
               </th>
-
               <th rowSpan="2" style={headerStyle}>
                 Area
               </th>
-
               <th rowSpan="2" style={headerStyle}>
                 Creative
               </th>
@@ -837,7 +803,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
 
             <tr>
               <th style={headerStyle}>Width</th>
-
               <th style={headerStyle}>Height</th>
             </tr>
           </thead>
@@ -846,33 +811,26 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
             {mediaItems.length > 0 ? (
               mediaItems.map((media, index) => {
                 const firstRow = index === 0;
-
                 return (
                   <tr key={media?.woim_id || index}>
-                    {/* =====================================
-                          PARENT DATA
-                      ====================================== */}
-
+                    {/* PARENT DATA */}
                     {firstRow && (
                       <>
                         <td rowSpan={mediaItems.length} style={bodyStyleCenter}>
                           1
                         </td>
-
                         <td
                           rowSpan={mediaItems.length}
                           className="text-center border border-[#95a5a6]"
                         >
                           {workItem?.woi_jc_number || "-"}
                         </td>
-
                         <td
                           rowSpan={mediaItems.length}
                           className="text-center border border-[#95a5a6]"
                         >
                           {formatDate(workItem?.woi_work_allot_date)}
                         </td>
-
                         <td
                           rowSpan={mediaItems.length}
                           className="text-center border border-[#95a5a6]"
@@ -882,52 +840,32 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                       </>
                     )}
 
-                    {/* =====================================
-                          MEDIA
-                      ====================================== */}
-
+                    {/* MEDIA */}
                     <td style={bodyStyleCenter}>{media?.pmm_media || "-"}</td>
 
-                    {/* =====================================
-                          WIDTH
-                      ====================================== */}
-
+                    {/* WIDTH */}
                     <td style={bodyStyleCenter}>
                       {media?.woim_size_width || "-"}
-
                       {media?.woim_unit || ""}
                     </td>
 
-                    {/* =====================================
-                          HEIGHT
-                      ====================================== */}
-
+                    {/* HEIGHT */}
                     <td style={bodyStyleCenter}>
                       {media?.woim_size_height || "-"}
-
                       {media?.woim_unit || ""}
                     </td>
 
-                    {/* =====================================
-                          QUANTITY
-                      ====================================== */}
-
+                    {/* QUANTITY */}
                     <td style={bodyStyleCenter}>{media?.woim_quantity || 0}</td>
 
-                    {/* =====================================
-                          AREA
-                      ====================================== */}
-
+                    {/* AREA */}
                     <td style={bodyStyleCenter}>
                       {media?.woim_area
                         ? Number(media.woim_area).toFixed(2)
                         : ""}
                     </td>
 
-                    {/* =====================================
-                          CREATIVE
-                      ====================================== */}
-
+                    {/* CREATIVE */}
                     {
                       <td style={bodyStyleCenter}>
                         {media?.woim_creative || "-"}
@@ -944,54 +882,40 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
               </tr>
             )}
 
-            {/* =============================================
-                TOTAL
-            ============================================== */}
-
+            {/* TOTAL */}
             <tr>
               <td
                 colSpan="7"
                 style={{
                   ...bodyStyle,
-
                   textAlign: "right",
-
                   fontWeight: "bold",
-
                   fontSize: "18px",
                 }}
               >
                 Total
               </td>
-
               <td
                 style={{
                   ...bodyStyleCenter,
-
                   fontWeight: "bold",
                 }}
               >
                 {totalQuantity}
               </td>
-
               <td
                 style={{
                   ...bodyStyleCenter,
-
                   fontWeight: "bold",
                 }}
               >
                 {Number(totalArea)?.toFixed(2) || ""}
               </td>
-
               <td style={bodyStyleCenter}></td>
             </tr>
           </tbody>
         </table>
-        {/* =====================================================
-    CREATIVE IMAGES
-====================================================== */}
-
+        {/* CREATIVE IMAGES */}
         {mediaItems.some((media) => media?.woim_creative_image) && (
           <div
             style={{
@@ -1002,7 +926,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
             }}
           >
             {/* TITLE */}
-
             <div
               style={{
                 textAlign: "center",
@@ -1016,7 +939,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
             </div>
 
             {/* IMAGE GRID */}
-
             <div
               style={{
                 display: "flex",
@@ -1059,7 +981,6 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
                     />
 
                     {/* CREATIVE NAME */}
-
                     {media?.woim_creative && (
                       <div
                         style={{
@@ -1084,10 +1005,7 @@ const WorkOrderShareModal = ({ isOpen, onClose, workItem }) => {
   );
 };
 
-// =========================================================
 // TABLE STYLES
-// =========================================================
-
 const headerStyle = {
   border: "0.5px solid #95a5a6",
   backgroundColor: "#8BCF45",

@@ -89,23 +89,6 @@ const UpdateClientModel = ({ isOpen, onClose, getAllClientData, selected }) => {
     };
   }, [isOpen, loading]);
 
-  // Close on ESC
-  // useEffect(() => {
-  //   if (!isOpen) return;
-
-  //   const handleEscKey = (e) => {
-  //     if (e.key === "Escape") {
-  //       handleClose();
-  //     }
-  //   };
-
-  //   document.addEventListener("keydown", handleEscKey);
-
-  //   return () => {
-  //     document.removeEventListener("keydown", handleEscKey);
-  //   };
-  // }, [isOpen, loading]);
-
   if (!isOpen) return null;
 
   return (

@@ -303,11 +303,9 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
         ],
 
         body: tableRows,
-
         theme: "grid",
-
         margin: {
-          top: 59, // Important: reserve space for header on every page
+          top: 59,
           left: margin,
           right: margin,
           bottom: 15,
@@ -461,7 +459,6 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
 
       pdf.save(`Work-Order-${orderNumber}.pdf`);
     } catch (error) {
-      console.error("PDF Download Error:", error);
       alert(`Unable to download PDF: ${error.message}`);
     } finally {
       setDownloading("");

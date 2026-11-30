@@ -4,7 +4,6 @@ import { FiEdit, FiTrash2 } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import AddPrinterMediaModel from "./PopupWindows/AddPrinterMediaModel";
 import UpdatePrinterMediaModel from "./PopupWindows/UpdatePrinterMediaModel";
-// import AddMediaItemsModel from "./PopupWindows/AddMediaItemsModel";
 
 const WorkOrderMediaTable = ({ selectedPrinter, mediaType }) => {
   const user = useSelector((state) => state?.user?.currentUser);
@@ -14,7 +13,6 @@ const WorkOrderMediaTable = ({ selectedPrinter, mediaType }) => {
   const [updateModel, setUpdateModel] = useState(false);
   const [selected, setSelected] = useState();
   const [printMediaModel, setPrintMediaModel] = useState(false);
-  const [isMediaItemModalOpen, setIsMediaItemModalOpen] = useState(false);
 
   const handleUpdate = (data) => {
     setUpdateModel(true);
@@ -69,13 +67,6 @@ const WorkOrderMediaTable = ({ selectedPrinter, mediaType }) => {
           >
             + Printer Media
           </button>
-          {/* <button
-            type="button"
-            onClick={() => setIsMediaItemModalOpen(true)}
-            className="mb-1 flex items-center gap-2 px-3 py-1 bg-green-500 rounded-lg text-white hover:bg-green-600 transition text-md font-bold"
-          >
-            +
-          </button> */}
         </div>
 
         {/* Table */}
@@ -86,19 +77,15 @@ const WorkOrderMediaTable = ({ selectedPrinter, mediaType }) => {
                 <th className="px-5 py-3 font-semibold text-gray-600 text-left">
                   Sr. No.
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600 text-left">
                   Printer Media
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600 text-left">
                   Price(Per SQ FT)
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600 text-left">
                   Created At
                 </th>
-
                 {user && user?.user?.emp_role !== "employee" && (
                   <th className="px-5 py-3 font-semibold text-gray-600 text-left">
                     Action
@@ -136,24 +123,20 @@ const WorkOrderMediaTable = ({ selectedPrinter, mediaType }) => {
                     <td className="px-5 py-4 text-gray-500 text-left">
                       {index + 1}
                     </td>
-
                     {/* Printer Media */}
                     <td className="px-5 py-4 text-left">
                       <div className="font-medium text-gray-800">
                         {media?.pmm_media || "-"}
                       </div>
                     </td>
-
                     {/* Price */}
                     <td className="px-5 py-4 text-gray-600 text-left">
                       {media?.pmm_price || "-"}
                     </td>
-
                     {/* Created At */}
                     <td className="px-5 py-4 text-gray-600 text-left">
                       {media?.pmm_created_at || "-"}
                     </td>
-
                     {/* Action */}
                     {user && user?.user?.emp_role === "admin" && (
                       <td className="px-5 py-4 text-left">
@@ -185,22 +168,6 @@ const WorkOrderMediaTable = ({ selectedPrinter, mediaType }) => {
         </div>
       </div>
 
-      {/* <UpdateMediaTypeModel
-        isOpen={updateModel}
-        onClose={() => setUpdateModel(false)}
-        getAllMediaMaster={getAllMediaMaster}
-        getAllMediaType={getAllMediaType}
-        selected={selected}
-        mediaType={mediaType}
-      />
-      <AddMediaTypeModal
-        isMediaOpen={isMediaTypeModalOpen}
-        onMediaClose={() => setIsMediaTypeModalOpen(false)}
-        getAllMediaMaster={getAllMediaMaster}
-        mediaType={mediaType}
-        getAllMediaType={getAllMediaType}
-      /> */}
-
       <AddPrinterMediaModel
         isMediaOpen={printMediaModel}
         onMediaClose={() => setPrintMediaModel(false)}
@@ -216,14 +183,6 @@ const WorkOrderMediaTable = ({ selectedPrinter, mediaType }) => {
         selected={selected}
         mediaType={mediaType}
       />
-
-      {/* <AddMediaItemsModel
-        isItemOpen={isMediaItemModalOpen}
-        onItemClose={() => setIsMediaItemModalOpen(false)}
-        getAllMediaMaster={getAllMediaMaster}
-        mediaType={mediaType}
-        getAllMediaType={getAllMediaType}
-      /> */}
     </>
   );
 };

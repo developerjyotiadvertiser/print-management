@@ -53,7 +53,6 @@ const UpdatePrinterMasterModel = ({
       // GST changed -> clear old fetched details
       if (updatedValue !== formData.pm_gst_number) {
         setGstFetched(false);
-
         setFormData((prev) => ({
           ...prev,
           pm_gst_number: updatedValue,

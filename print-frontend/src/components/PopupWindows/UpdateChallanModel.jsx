@@ -501,21 +501,6 @@ const UpdateChallanModel = ({
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
                 />
               </div>
-
-              {/* Remark */}
-              {/* <div className="md:col-span-4">
-                <label className="mb-1 block text-sm font-semibold text-gray-700">
-                  Remark
-                </label>
-                <textarea
-                  name="ch_remark"
-                  value={formData.ch_remark}
-                  onChange={handleChange}
-                  placeholder="Enter remark"
-                  rows={3}
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-              </div> */}
             </div>
 
             <h3 className="mb-4 border-b pb-2 text-lg font-semibold text-gray-800">

@@ -283,24 +283,20 @@ const MediaTypeTable = () => {
                     <td className="px-5 py-4 text-gray-500">
                       {media?.mm_serial_number?.toUpperCase()}
                     </td>
-
                     {/* Media */}
                     <td className="px-5 py-4">
                       <div className="font-medium text-gray-800">
                         {media?.mm_media || "-"}
                       </div>
                     </td>
-
                     {/* Brand */}
                     <td className="px-5 py-4 text-gray-600">
                       {media?.mm_brand || "-"}
                     </td>
-
                     {/* GSM */}
                     <td className="px-5 py-4 text-gray-600">
                       {media?.mm_gsm || "-"}
                     </td>
-
                     <td className="px-5 py-4 text-gray-600">
                       {media?.mm_height || "-"}
                     </td>
@@ -317,7 +313,6 @@ const MediaTypeTable = () => {
                         ? Number(media.mm_size).toFixed(2)
                         : "-"}
                     </td>
-
                     {/* Status */}
                     <td className="px-5 py-4 text-center">
                       <span

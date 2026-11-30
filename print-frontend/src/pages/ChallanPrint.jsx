@@ -5,8 +5,6 @@ import ReactDOMServer from "react-dom/server";
 const ChallanPrint = ({ isOpen, onClose, challan }) => {
   if (!isOpen) return null;
 
-  console.log("8 print page", challan);
-
   const challanData = {
     challanNo: challan?.ch_id || challan?.ch_no || "",
     date: challan?.ch_date || challan?.ch_created_at || "",
@@ -140,15 +138,11 @@ const ChallanPrint = ({ isOpen, onClose, challan }) => {
         {/* Copy */}
         <div className="flex flex-col items-center border-gray-500 p-1.5 text-center">
           <p className="text-[12px] font-semibold">{copyName}</p>
-          {/* <p className="mt-2 text-[8px]">
-            IC No (for office use) :{" "}
-            <span className="font-semibold">{challanData.challanNo}</span>
-          </p> */}
         </div>
 
         {/* Delivery Challan */}
         <div className="p-1.5 text-right">
-          <h2 className="text-[20px] font-bold tracking-[0px]">
+          <h2 className="text-[20px] font-bold tracking-normal">
             DELIVERY CHALLAN
           </h2>
           <p className="mt-1 text-[12px]">
@@ -302,12 +296,6 @@ const ChallanPrint = ({ isOpen, onClose, challan }) => {
             {challanData.deliveredTo?.toUpperCase() || "-"}
           </span>
         </div>
-        {/* <div className="flex min-h-5.5 items-center gap-2 text-[12px]">
-          <span>Phone :</span>
-          <span className="ml-2 font-semibold">
-            {challanData.deliveryPhone || "-"}
-          </span>
-        </div> */}
       </div>
 
       {/* FOOTER */}
@@ -323,11 +311,9 @@ const ChallanPrint = ({ isOpen, onClose, challan }) => {
           <div className="mt-12 grid grid-cols-[1.2fr_0.8fr_0.4fr] gap-4">
             <div>
               <span className="text-[12px]">Receiver's Signature</span>
-              {/* <div className="mt-4 border-b border-dotted border-gray-500" /> */}
             </div>
             <div>
               <span className="text-[12px]">Mobile</span>
-              {/* <div className="mt-4 border-b border-dotted border-gray-500" /> */}
             </div>
             <div className="flex items-end justify-center text-[12px]">
               E. &amp; O. E.

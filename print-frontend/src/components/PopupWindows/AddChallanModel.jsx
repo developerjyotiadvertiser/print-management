@@ -28,8 +28,6 @@ const AddChallanModel = ({
     prints: [],
   };
 
-  console.log("30 printRecords", workItems);
-
   const initialPrint = {
     pci_print_id: null,
     pci_description: "",
@@ -51,8 +49,32 @@ const AddChallanModel = ({
   const [selectedPrint, setSelectedPrint] = useState(null);
   const [manualChallan, setManualChallan] = useState(false);
   const [selectJcNumber, setSelectJcNumber] = useState([]);
+  const [printSource, setPrintSource] = useState("work_order");
 
-  console.log("55 selectJcNumber", selectJcNumber);
+  const handlePrintSourceChange = (source) => {
+    setPrintSource(source);
+    setSelectJcNumber(null);
+    setCurrentPrint(initialPrint);
+    setEditingIndex(null);
+
+    // setFormData((prev) => ({
+    //   ...prev,
+    //   prints: [],
+    // }));
+  };
+
+  const calculateArea = (width, height, quantity, unit) => {
+    width = Number(width) || 0;
+    height = Number(height) || 0;
+    quantity = Number(quantity) || 0;
+
+    unit = String(unit || "")
+      .trim()
+      .toLowerCase();
+
+    const area = width * height * quantity;
+    return unit === "inch" ? area / 144 : area;
+  };
 
   const handlePrintModel = (challan) => {
     setSelectedPrint(challan);
@@ -74,8 +96,6 @@ const AddChallanModel = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isOpen, onClose, loading]);
-
-  console.log("78 formdata print", formData.prints);
 
   useEffect(() => {
     const { pci_width, pci_height, pci_size_unit, pci_quantity } = currentPrint;
@@ -179,47 +199,74 @@ const AddChallanModel = ({
     }));
   };
 
-  // PRINT FIELD CHANGE
   const handlePrintChange = (e) => {
     const { name, value } = e.target;
     if (name === "pci_print_id") {
-      const selectedPrint = printRecords?.find(
-        (print) => String(print.print_id) === String(value),
-      );
+      let selectedPrint = null;
 
-      if (selectedPrint) {
-        setCurrentPrint((prev) => ({
-          ...prev,
-          pci_print_id: value,
-          pci_description: selectedPrint?.media_type || "",
-          pci_creative: selectedPrint.creative || "",
-          pci_height: selectedPrint.height || "",
-          pci_width: selectedPrint.width || "",
-          pci_quantity: selectedPrint.quantity || "",
-          pci_size_unit: selectedPrint.pci_size_unit || "",
-          pci_area: selectedPrint.area || "",
-          pci_location: selectedPrint.location || "",
-        }));
-      } else {
-        setCurrentPrint((prev) => ({
-          ...prev,
-          pci_print_id: null,
-          pci_creative: "",
-          pci_height: "",
-          pci_width: "",
-          pci_quantity: "",
-          pci_size_unit: "",
-          pci_area: "",
-          pci_location: "",
-        }));
+      // WORK ORDER SOURCE
+      if (printSource === "work_order") {
+        selectedPrint = selectJcNumber?.media_items?.find(
+          (print) => String(print.woim_id) === String(value),
+        );
+
+        if (selectedPrint) {
+          const width = Number(selectedPrint.woim_size_width) || 0;
+          const height = Number(selectedPrint.woim_size_height) || 0;
+          const quantity = Number(selectedPrint.woim_quantity) || 1;
+          const unit = String(selectedPrint.woim_unit || "inch")
+            .trim()
+            .toLowerCase();
+
+          const area = calculateArea(width, height, quantity, unit);
+
+          setCurrentPrint({
+            pci_print_id: selectedPrint.woim_id,
+            pci_description: selectedPrint.pmm_media || "",
+            pci_creative: selectedPrint.woim_creative || "",
+            pci_height: selectedPrint.woim_size_height || "",
+            pci_width: selectedPrint.woim_size_width || "",
+            pci_quantity: selectedPrint.woim_quantity || 1,
+            pci_size_unit: unit,
+            pci_area: area.toFixed(2),
+            pci_location: selectedPrint.woim_location || "",
+          });
+        }
+      }
+
+      // HP LATEX SOURCE
+      if (printSource === "hp_latex") {
+        selectedPrint = printRecords?.find(
+          (print) => String(print.print_id) === String(value),
+        );
+
+        if (selectedPrint) {
+          setCurrentPrint({
+            pci_print_id: selectedPrint.print_id,
+            pci_description: selectedPrint.media_type || "",
+            pci_creative: selectedPrint.creative || "",
+            pci_height: selectedPrint.height || "",
+            pci_width: selectedPrint.width || "",
+            pci_quantity: selectedPrint.quantity || 1,
+            pci_size_unit: selectedPrint.pci_size_unit || "",
+            pci_area: selectedPrint.area || "",
+            pci_location: selectedPrint.location || "",
+          });
+        }
+      }
+
+      // CLEAR PRINT ID
+      if (!selectedPrint) {
+        setCurrentPrint(initialPrint);
       }
 
       return;
     }
+
     setCurrentPrint((prev) => ({
       ...prev,
       [name]: value,
-      ...(manualChallan ? { pci_print_id: null } : {}),
+      ...(printSource === "manual" ? { pci_print_id: null } : {}),
     }));
   };
 
@@ -504,109 +551,134 @@ const AddChallanModel = ({
                 </div>
               </div>
               <div className="mb-6">
-                <div className="mb-4 flex items-center justify-between border-b pb-2">
-                  <h3 className="text-lg font-semibold text-gray-800">
-                    Print Details
-                  </h3>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-sm font-medium text-gray-700">
-                      Select Printer with JC Number
-                    </label>
+                <div className="mb-4 flex flex-col gap-4 border-b pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-lg font-semibold text-gray-800">
+                      Print Details
+                    </h3>
 
-                    <select
-                      name="selectJcNumber"
-                      value={selectJcNumber?.woi_jc_number || ""}
-                      onChange={(e) => {
-                        const selectedItem = workItems.find(
-                          (item) => item.woi_jc_number === e.target.value,
-                        );
-
-                        setSelectJcNumber(selectedItem || null);
-
-                        // Automatically populate challan items
-                        if (selectedItem) {
-                          const prefilledPrints = selectedItem.media_items?.map(
-                            (item) => {
-                              const width = Number(item.woim_size_width) || 0;
-                              const height = Number(item.woim_size_height) || 0;
-                              const quantity = Number(item.woim_quantity) || 1;
-                              const unit = item.woim_unit || "inch";
-
-                              let area = width * height * quantity;
-
-                              if (unit === "inch") {
-                                area = area / 144;
-                              }
-
-                              return {
-                                pci_print_id: item.woim_id,
-                                pci_description: item.pmm_media || "",
-                                pci_creative: item.woim_creative || "",
-                                pci_height: item.woim_size_height || "",
-                                pci_width: item.woim_size_width || "",
-                                pci_quantity: item.woim_quantity || 1,
-                                pci_size_unit: unit,
-                                pci_area: area.toFixed(2),
-                                pci_location: item.woim_location || "",
-                              };
-                            },
-                          );
-
-                          setFormData((prev) => ({
-                            ...prev,
-                            prints: prefilledPrints || [],
-                          }));
-
-                          setEditingIndex(null);
-                        } else {
-                          setFormData((prev) => ({
-                            ...prev,
-                            prints: [],
-                          }));
-
-                          setEditingIndex(null);
-                        }
-                      }}
-                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
-                    >
-                      <option value="">-- Select --</option>
-
-                      {workItems?.map((item, index) => (
-                        <option key={index} value={item?.woi_jc_number}>
-                          {item?.woi_jc_number} - {item?.printer_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-700">
-                      <input
-                        type="checkbox"
-                        checked={manualChallan}
-                        onChange={(e) => setManualChallan(e.target.checked)}
-                        className="h-4 w-4 cursor-pointer rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                      />
-                      Manual Challan
-                    </label>
                     <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700">
                       {formData.prints.length} Print
                       {formData.prints.length !== 1 ? "s" : ""}
                     </span>
                   </div>
+
+                  {/* Print Source Radio Buttons */}
+                  <div className="flex flex-wrap gap-4">
+                    {[
+                      { label: "Other Printer", value: "work_order" },
+                      { label: "HP Latex", value: "hp_latex" },
+                      { label: "Manual", value: "manual" },
+                    ].map((option) => (
+                      <label
+                        key={option.value}
+                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition ${
+                          printSource === option.value
+                            ? "border-blue-500 bg-blue-50 text-blue-700"
+                            : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="printSource"
+                          value={option.value}
+                          checked={printSource === option.value}
+                          onChange={() => handlePrintSourceChange(option.value)}
+                          className="h-4 w-4 accent-blue-600"
+                        />
+
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+
+                  {/* JC Selector - Only for Work Order */}
+                  {printSource === "work_order" && (
+                    <div className="w-full max-w-md">
+                      <label className="mb-1 block text-sm font-medium text-gray-700">
+                        Select Printer with JC Number
+                      </label>
+
+                      <select
+                        name="selectJcNumber"
+                        value={selectJcNumber?.woi_jc_number || ""}
+                        onChange={(e) => {
+                          const selectedItem = workItems?.find(
+                            (item) => item.woi_jc_number === e.target.value,
+                          );
+
+                          setSelectJcNumber(selectedItem || null);
+                          setCurrentPrint(initialPrint);
+                          setEditingIndex(null);
+
+                          if (selectedItem) {
+                            const prefilledPrints =
+                              selectedItem.media_items?.map((item) => {
+                                const width = Number(item.woim_size_width) || 0;
+                                const height =
+                                  Number(item.woim_size_height) || 0;
+                                const quantity =
+                                  Number(item.woim_quantity) || 1;
+                                const unit = String(item.woim_unit || "inch")
+                                  .trim()
+                                  .toLowerCase();
+
+                                let area = width * height * quantity;
+
+                                if (unit === "inch") {
+                                  area /= 144;
+                                }
+
+                                return {
+                                  pci_print_id: item.woim_id,
+                                  pci_description: item.pmm_media || "",
+                                  pci_creative: item.woim_creative || "",
+                                  pci_height: item.woim_size_height || "",
+                                  pci_width: item.woim_size_width || "",
+                                  pci_quantity: item.woim_quantity || 1,
+                                  pci_size_unit: unit,
+                                  pci_area: area.toFixed(2),
+                                  pci_location: item.woim_location || "",
+                                };
+                              });
+
+                            setFormData((prev) => ({
+                              ...prev,
+                              prints: [
+                                ...prev.prints,
+                                ...(prefilledPrints || []),
+                              ],
+                            }));
+                          }
+                        }}
+                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
+                      >
+                        <option value="">-- Select JC Number --</option>
+
+                        {workItems?.map((item, index) => (
+                          <option key={index} value={item?.woi_jc_number}>
+                            {item?.woi_id}-{item?.woi_jc_number} -{" "}
+                            {item?.printer_name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
+
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
                     <div className="md:col-span-2">
                       <label className="mb-1 block text-sm font-semibold text-gray-700">
-                        Print ID {!manualChallan && "*"}
+                        Print ID
+                        {printSource !== "manual" && " *"}
                       </label>
 
-                      {manualChallan ? (
+                      {printSource === "manual" ? (
                         <input
                           type="text"
-                          name="pci_print_id"
                           value=""
-                          placeholder="Manual challan - No Print ID"
+                          placeholder="Manual entry - No Print ID"
                           disabled
                           className="w-full rounded-lg border border-gray-300 bg-gray-100 px-4 py-2.5 text-gray-500"
                         />
@@ -618,19 +690,27 @@ const AddChallanModel = ({
                           className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400"
                         >
                           <option value="">Select Print ID</option>
-                          {/* {printRecords?.map((print) => (
-                            <option key={print.print_id} value={print.print_id}>
-                              {print.print_id} - {print.creative} -{" "}
-                              {print.media_type}
-                            </option>
-                          ))} */}
 
-                          {selectJcNumber?.media_items?.map((print) => (
-                            <option key={print.woim_id} value={print.woim_id}>
-                              {print.woim_id} - {print.woim_creative} -{" "}
-                              {print.pmm_media}
-                            </option>
-                          ))}
+                          {/* WORK ORDER */}
+                          {printSource === "work_order" &&
+                            selectJcNumber?.media_items?.map((print) => (
+                              <option key={print.woim_id} value={print.woim_id}>
+                                {print.woim_id} - {print.woim_creative} -{" "}
+                                {print.pmm_media}
+                              </option>
+                            ))}
+
+                          {/* HP LATEX */}
+                          {printSource === "hp_latex" &&
+                            printRecords?.map((print) => (
+                              <option
+                                key={print.print_id}
+                                value={print.print_id}
+                              >
+                                {print.print_id} - {print.creative} -{" "}
+                                {print.media_type}
+                              </option>
+                            ))}
                         </select>
                       )}
                     </div>

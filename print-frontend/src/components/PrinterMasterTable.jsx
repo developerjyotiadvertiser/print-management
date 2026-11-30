@@ -5,10 +5,7 @@ import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import AddPrinterMasterModel from "./PopupWindows/AddPrinterMasterModel";
 import UpdatePrinterMasterModel from "./PopupWindows/UpdatePrinterMasterModel";
-import { MdAddPhotoAlternate, MdPermMedia } from "react-icons/md";
-import AddPrinterMediaModel from "./PopupWindows/AddPrinterMediaModel";
 import PrinterMediaModel from "./PopupWindows/PrinterMediaModel";
-import { AiFillFolderAdd } from "react-icons/ai";
 import { RiAddCircleFill } from "react-icons/ri";
 
 const PrinterMasterTable = ({
@@ -141,31 +138,26 @@ const PrinterMasterTable = ({
                         {employee?.printer_name || "-"}
                       </div>
                     </td>
-
                     <td className="px-5 py-4">
                       <div className="font-medium text-gray-800">
                         {employee?.pm_gst_number || "-"}
                       </div>
                     </td>
-
                     <td className="px-5 py-4">
                       <div className="font-medium text-gray-800">
                         {employee?.pm_pan_number || "-"}
                       </div>
                     </td>
-
                     <td className="px-5 py-4">
                       <div className="font-medium text-gray-800">
                         {employee?.pm_pincode || "-"}
                       </div>
                     </td>
-
                     <td className="px-5 py-4">
                       <div className="font-medium text-gray-800">
                         {employee?.pm_address || "-"}
                       </div>
                     </td>
-
                     <td className="px-5 py-4">
                       <span
                         className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium capitalize ${
@@ -186,13 +178,10 @@ const PrinterMasterTable = ({
                         {employee?.pm_status || "-"}
                       </span>
                     </td>
-
                     {/* Action */}
                     <td className="px-5 py-4">
                       <div className="flex items-center justify-center gap-2">
                         <button
-                          // onClick={() => handlePrinterMedia(employee)}
-
                           onClick={() => handleViewPrinterMedia(employee)}
                           className="p-2 rounded-lg text-purple-600 bg-purple-50 hover:bg-blue-100 transition"
                           title="Add Media"
@@ -200,13 +189,6 @@ const PrinterMasterTable = ({
                           {/* <MdPermMedia size={16} /> */}
                           <RiAddCircleFill size={16} />
                         </button>
-                        {/* <button
-                          onClick={() => handleViewPrinterMedia(employee)}
-                          className="p-2 rounded-lg text-green-600 bg-green-50 hover:bg-blue-100 transition"
-                          title="View Media"
-                        >
-                          <MdPermMedia size={16} />
-                        </button> */}
 
                         {/* Update */}
                         <button

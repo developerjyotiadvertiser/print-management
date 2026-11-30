@@ -57,7 +57,6 @@ const UpdateMediaTypeModel = ({
   // Calculate Size in SQFT
   useEffect(() => {
     const { mm_width, mm_height, mm_unit } = formData;
-
     if (!mm_width || !mm_height || !mm_unit) {
       setFormData((prev) => ({
         ...prev,
@@ -76,7 +75,6 @@ const UpdateMediaTypeModel = ({
     }
 
     const area = widthInFeet * heightInFeet;
-
     setFormData((prev) => ({
       ...prev,
       mm_size: area.toFixed(2),
@@ -93,7 +91,6 @@ const UpdateMediaTypeModel = ({
 
     try {
       setLoading(true);
-
       const payload = {
         mm_media: formData.mm_media,
         mm_brand: formData.mm_brand,
@@ -130,22 +127,6 @@ const UpdateMediaTypeModel = ({
     onClose();
   };
 
-  // useEffect(() => {
-  //   if (!isOpen) return;
-
-  //   const handleEscKey = (e) => {
-  //     if (e.key === "Escape") {
-  //       handleClose();
-  //     }
-  //   };
-
-  //   document.addEventListener("keydown", handleEscKey);
-
-  //   return () => {
-  //     document.removeEventListener("keydown", handleEscKey);
-  //   };
-  // }, [isOpen, loading]);
-
   if (!isOpen) return null;
 
   return (
@@ -160,7 +141,6 @@ const UpdateMediaTypeModel = ({
             <h2 className="text-xl font-semibold text-blue-800">
               Update Media Type ({selected?.mm_serial_number})
             </h2>
-
             <button
               type="button"
               onClick={handleClose}
@@ -187,7 +167,6 @@ const UpdateMediaTypeModel = ({
                   +
                 </button>
               </div>
-
               <select
                 name="mm_media"
                 value={formData.mm_media}
@@ -211,7 +190,6 @@ const UpdateMediaTypeModel = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Brand *
                 </label>
-
                 <input
                   type="text"
                   name="mm_brand"
@@ -228,7 +206,6 @@ const UpdateMediaTypeModel = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   OZ/GSM *
                 </label>
-
                 <input
                   type="text"
                   name="mm_gsm"
@@ -247,7 +224,6 @@ const UpdateMediaTypeModel = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Width *
                 </label>
-
                 <input
                   type="number"
                   name="mm_width"
@@ -266,7 +242,6 @@ const UpdateMediaTypeModel = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Height *
                 </label>
-
                 <input
                   type="number"
                   name="mm_height"
@@ -285,7 +260,6 @@ const UpdateMediaTypeModel = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Size Unit *
                 </label>
-
                 <select
                   name="mm_unit"
                   value={formData.mm_unit}
@@ -304,7 +278,6 @@ const UpdateMediaTypeModel = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Size (SQFT)
                 </label>
-
                 <input
                   type="text"
                   value={formData.mm_size}
@@ -319,7 +292,6 @@ const UpdateMediaTypeModel = ({
                 <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Status *
                 </label>
-
                 <select
                   name="mm_status"
                   value={formData.mm_status}
@@ -358,7 +330,6 @@ const UpdateMediaTypeModel = ({
               >
                 Cancel
               </button>
-
               <button
                 type="submit"
                 disabled={loading}

@@ -15,7 +15,6 @@ export default function FloatingUnitConverter() {
   const [copied, setCopied] = useState(false);
 
   const isInchToFeet = conversion === "inchToFeet";
-
   const result =
     value.trim() === "" || !Number.isFinite(Number(value))
       ? ""
@@ -36,7 +35,6 @@ export default function FloatingUnitConverter() {
 
   const handleCopy = async () => {
     if (formattedResult === "") return;
-
     try {
       await navigator.clipboard.writeText(formattedResult);
       setCopied(true);
@@ -47,7 +45,7 @@ export default function FloatingUnitConverter() {
   };
 
   return (
-    <div className="fixed bottom-24 right-6 z-[9999] font-sans">
+    <div className="fixed bottom-24 right-6 z-9999 font-sans">
       {/* Floating Icon */}
       {!isOpen && (
         <button
@@ -105,7 +103,6 @@ export default function FloatingUnitConverter() {
               >
                 Conversion
               </label>
-
               <button
                 type="button"
                 onClick={toggleConversion}
@@ -129,7 +126,6 @@ export default function FloatingUnitConverter() {
               >
                 Enter {isInchToFeet ? "Inches" : "Feet"}
               </label>
-
               <div className="relative">
                 <input
                   id="unit-converter-input"
@@ -149,7 +145,6 @@ export default function FloatingUnitConverter() {
                     focus:border-[#ed3237] focus:ring-2
                     focus:ring-red-100"
                 />
-
                 <span
                   className="absolute right-3 top-1/2
                   -translate-y-1/2 text-sm text-gray-400"
@@ -170,17 +165,14 @@ export default function FloatingUnitConverter() {
               >
                 Converted Result
               </p>
-
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="break-all text-2xl font-bold text-[#ed3237]">
                     {formattedResult || "—"}
-
                     <span className="ml-1 text-sm font-medium">
                       {isInchToFeet ? "ft" : "in"}
                     </span>
                   </p>
-
                   <p className="mt-1 text-xs text-gray-500">
                     {isInchToFeet
                       ? "Divide inches by 12"

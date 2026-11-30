@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import {
-  FiPlus,
   FiEdit,
   FiTrash2,
   FiRefreshCw,
@@ -13,7 +12,6 @@ import * as XLSX from "xlsx";
 import {
   FaDatabase,
   FaImage,
-  FaNetworkWired,
   FaPlusSquare,
   FaShareAltSquare,
 } from "react-icons/fa";
@@ -23,7 +21,6 @@ import UpdateWorkItemsModel from "../components/PopupWindows/UpdateWorkItemsMode
 import PrinterMasterModel from "../components/PopupWindows/PrinterMasterModel";
 import ImagePreviewModal from "../utils/ImagePreviewModal";
 import WorkOrderShareModal from "../components/PopupWindows/WorkOrderShareModal";
-import { LiaFirstOrderAlt } from "react-icons/lia";
 import { BsFillPrinterFill } from "react-icons/bs";
 import AddFWOModel from "../components/finalWorkOrder/AddFWOModel";
 import { useNavigate } from "react-router-dom";
@@ -33,54 +30,36 @@ const WorkOrder = () => {
   const apiUrl = import.meta.env.VITE_API_URL;
 
   const user = useSelector((state) => state?.user?.currentUser);
-
-  // =========================================================
-  // STATE
-  // =========================================================
-
   const navigate = useNavigate();
   const [workItems, setWorkItems] = useState([]);
   const [loading, setLoading] = useState(false);
-
   const [updateModel, setUpdateModel] = useState(false);
   const [selected, setSelected] = useState(null);
   const [addModel, setAddModel] = useState(false);
-
   const [search, setSearch] = useState("");
   const [printerFilter, setPrinterFilter] = useState("");
   const [mediaFilter, setMediaFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-
   const [currentPage, setCurrentPage] = useState(1);
 
   const recordsPerPage = 10;
-
   const [printerMaster, setPrinterMaster] = useState([]);
   const [mediaType, setMediaType] = useState([]);
-
   const [printerMasterTable, setPrinterMasterTable] = useState(false);
-
   const [shareModel, setShareModel] = useState(false);
   const [shareWorkItem, setShareWorkItem] = useState(null);
   const [isFwoOpen, setIsFwoOpen] = useState(false);
-
   const [imagePreview, setImagePreview] = useState({
     isOpen: false,
     imageUrl: "",
   });
 
-  // =========================================================
   // IMAGE PREVIEW
-  // =========================================================
-
   const handleImagePreview = (imagePath) => {
     if (!imagePath) return;
-
     const cleanPath = String(imagePath).replace(/^\/+/, "");
-
     setImagePreview({
       isOpen: true,
       imageUrl: `${apiUrl}/${cleanPath}`,
@@ -94,31 +73,22 @@ const WorkOrder = () => {
     });
   };
 
-  // =========================================================
   // PRINT / SHARE
-  // =========================================================
-
   const handlePrintShare = (data) => {
     setShareWorkItem(data);
     setShareModel(true);
   };
 
-  // =========================================================
   // GET ALL PRINTER MASTER
-  // =========================================================
-
   const getAllPrinterMaster = async () => {
     try {
       setLoading(true);
-
       const { data } = await axios.get(
         `${apiUrl}/api/printer-master/get-all-printer-master`,
       );
 
       setPrinterMaster(data?.data?.data || []);
     } catch (error) {
-      console.error("Error fetching printer master:", error);
-
       toast.error(
         error?.response?.data?.message || "Failed to fetch printer master",
       );
@@ -127,58 +97,39 @@ const WorkOrder = () => {
     }
   };
 
-  // =========================================================
   // GET ALL WORK ITEMS
-  // =========================================================
-
   const getAllWorkItems = async () => {
     try {
       setLoading(true);
-
       const { data } = await axios.get(
         `${apiUrl}/api/work-items/get-all-work-items`,
       );
-
-      console.log("Work Items Response:", data);
-
       setWorkItems(Array.isArray(data?.data?.data) ? data.data?.data : []);
     } catch (error) {
-      console.error("Error fetching work items:", error);
-
       toast.error(error?.data?.message || "Failed to fetch work items");
     } finally {
       setLoading(false);
     }
   };
 
-  // =========================================================
   // GET ALL MEDIA
-  // =========================================================
-
   const getAllMediaType = async () => {
     try {
       const { data } = await axios.get(`${apiUrl}/api/media/get-all-media`);
-
       setMediaType(data?.data?.data || []);
     } catch (error) {
       console.error("Error fetching media:", error);
     }
   };
 
-  // =========================================================
   // INITIAL LOAD
-  // =========================================================
-
   useEffect(() => {
     getAllWorkItems();
     getAllMediaType();
     getAllPrinterMaster();
   }, []);
 
-  // =========================================================
   // FORMAT DATE
-  // =========================================================
-
   const formatDate = (date) => {
     if (!date) return "";
 
@@ -196,9 +147,7 @@ const WorkOrder = () => {
     // YYYY-MM-DD HH:mm:ss
     if (/^\d{4}-\d{2}-\d{2}/.test(date)) {
       const [datePart, timePart] = date.split(" ");
-
       const [year, month, day] = datePart.split("-");
-
       return timePart
         ? `${day}-${month}-${year} ${timePart}`
         : `${day}-${month}-${year}`;
@@ -207,19 +156,14 @@ const WorkOrder = () => {
     return date;
   };
 
-  // =========================================================
   // GET DATE ONLY
-  // =========================================================
-
   const getDateOnly = (date) => {
     if (!date) return "";
 
     // DD-MM-YYYY
     if (/^\d{2}-\d{2}-\d{4}/.test(date)) {
       const [datePart] = date.split(" ");
-
       const [day, month, year] = datePart.split("-");
-
       return `${year}-${month}-${day}`;
     }
 
@@ -231,22 +175,14 @@ const WorkOrder = () => {
     return "";
   };
 
-  // =========================================================
   // FILTER OPTIONS - PRINTER
-  // =========================================================
-
   const printers = useMemo(() => {
     return [
       ...new Set(workItems.map((item) => item?.printer_name).filter(Boolean)),
     ];
   }, [workItems]);
 
-  // =========================================================
   // FILTER OPTIONS - MEDIA
-  // =========================================================
-
-  console.log("241 workItems", workItems);
-
   const medias = useMemo(() => {
     return [
       ...new Set(
@@ -259,33 +195,20 @@ const WorkOrder = () => {
     ];
   }, [workItems]);
 
-  console.log("255 workItems", workItems);
-  console.log("256 Medias", medias);
-
-  // =========================================================
   // FILTER OPTIONS - STATUS
-  // =========================================================
-
   const statuses = useMemo(() => {
     return [
       ...new Set(workItems.map((item) => item?.woi_status).filter(Boolean)),
     ];
   }, [workItems]);
 
-  // =========================================================
   // FILTER WORK ITEMS
-  // =========================================================
-
   const filteredWorkItems = useMemo(() => {
     return workItems.filter((item) => {
       const searchValue = search.toLowerCase().trim();
-
       const mediaItems = item?.media_items || [];
 
-      // -----------------------------------------
       // Search inside media
-      // -----------------------------------------
-
       const matchesMediaSearch = mediaItems.some((media) => {
         const values = [
           media?.woim_media,
@@ -304,10 +227,7 @@ const WorkOrder = () => {
         );
       });
 
-      // -----------------------------------------
       // Search parent + media
-      // -----------------------------------------
-
       const matchesSearch =
         !search ||
         String(item?.woi_serial_number || "")
@@ -324,35 +244,21 @@ const WorkOrder = () => {
           .includes(searchValue) ||
         matchesMediaSearch;
 
-      // -----------------------------------------
       // Printer
-      // -----------------------------------------
-
       const matchesPrinter =
         !printerFilter || item?.printer_name === printerFilter;
 
-      // -----------------------------------------
       // Media
-      // -----------------------------------------
-
       const matchesMedia =
         !mediaFilter ||
         mediaItems.some((media) => media?.pmm_media === mediaFilter);
 
-      // -----------------------------------------
       // Status
-      // -----------------------------------------
-
       const matchesStatus = !statusFilter || item?.woi_status === statusFilter;
 
-      // -----------------------------------------
       // Date
-      // -----------------------------------------
-
       const workAllotDate = getDateOnly(item?.woi_work_allot_date);
-
       const matchesStartDate = !startDate || workAllotDate >= startDate;
-
       const matchesEndDate = !endDate || workAllotDate <= endDate;
 
       return (
@@ -374,30 +280,19 @@ const WorkOrder = () => {
     endDate,
   ]);
 
-  // =========================================================
   // PAGINATION
-  // =========================================================
-
   const totalPages = Math.ceil(filteredWorkItems.length / recordsPerPage);
-
   const paginatedWorkItems = useMemo(() => {
     const startIndex = (currentPage - 1) * recordsPerPage;
-
     return filteredWorkItems.slice(startIndex, startIndex + recordsPerPage);
   }, [filteredWorkItems, currentPage]);
 
-  // =========================================================
   // RESET PAGE WHEN FILTER CHANGES
-  // =========================================================
-
   useEffect(() => {
     setCurrentPage(1);
   }, [search, printerFilter, mediaFilter, statusFilter, startDate, endDate]);
 
-  // =========================================================
   // PAGE NUMBERS
-  // =========================================================
-
   const getPageNumbers = () => {
     const pages = [];
 
@@ -432,19 +327,13 @@ const WorkOrder = () => {
     return pages;
   };
 
-  // =========================================================
   // UPDATE
-  // =========================================================
-
   const handleUpdate = (data) => {
     setSelected(data);
     setUpdateModel(true);
   };
 
-  // =========================================================
   // DELETE
-  // =========================================================
-
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this work item?",
@@ -456,23 +345,16 @@ const WorkOrder = () => {
 
     try {
       await axios.delete(`${apiUrl}/api/work-items/delete-work-items/${id}`);
-
       setWorkItems((prev) => prev.filter((item) => item?.woi_id !== id));
-
       toast.success("Work item deleted successfully");
     } catch (error) {
-      console.error("Delete work item error:", error);
-
       toast.error(
         error?.response?.data?.message || "Failed to delete work item",
       );
     }
   };
 
-  // =========================================================
   // CLEAR FILTERS
-  // =========================================================
-
   const clearFilters = () => {
     setSearch("");
     setPrinterFilter("");
@@ -482,38 +364,25 @@ const WorkOrder = () => {
     setEndDate("");
   };
 
-  // =========================================================
   // DOWNLOAD EXCEL
-  // =========================================================
-
   const downloadExcel = () => {
     if (filteredWorkItems.length === 0) {
       toast.error("No work items available to download");
-
       return;
     }
 
     const excelData = [];
-
     filteredWorkItems.forEach((item) => {
       const mediaItems = item?.media_items || [];
 
-      // -----------------------------------------
       // No media
-      // -----------------------------------------
-
       if (mediaItems.length === 0) {
         excelData.push({
           "Work Item ID": item?.woi_id || "-",
-
           "Serial Number": item?.woi_serial_number || "-",
-
           "JC Number": item?.woi_jc_number || "-",
-
           "Work Allot Date": formatDate(item?.woi_work_allot_date) || "-",
-
           "Printer Name": item?.woi_printer_name || "-",
-
           Media: "-",
           Height: "-",
           Width: "-",
@@ -522,53 +391,32 @@ const WorkOrder = () => {
           Area: "-",
           Creative: "-",
           "Creative Image": "-",
-
           Status: item?.woi_status || "-",
-
           "Created At": formatDate(item?.woi_created_at) || "-",
-
           "Updated At": formatDate(item?.woi_updated_at) || "-",
         });
 
         return;
       }
 
-      // -----------------------------------------
       // One Excel row per media
-      // -----------------------------------------
-
       mediaItems.forEach((media) => {
         excelData.push({
           "Work Item ID": item?.woi_id || "-",
-
           "Serial Number": item?.woi_serial_number || "-",
-
           "JC Number": item?.woi_jc_number || "-",
-
           "Work Allot Date": formatDate(item?.woi_work_allot_date) || "-",
-
           "Printer Name": item?.woi_printer_name || "-",
-
           Media: media?.woim_media || "-",
-
           Height: media?.woim_size_height || "-",
-
           Width: media?.woim_size_width || "-",
-
           Unit: media?.woim_unit || "-",
-
           Quantity: media?.woim_quantity || 0,
-
           Area: media?.woim_area || "-",
-
           Creative: media?.woim_creative || "-",
-
           "Creative Image": media?.woim_creative_image || "-",
-
           Status: item?.woi_status || "-",
-
           "Created At": formatDate(item?.woi_created_at) || "-",
-
           "Updated At": formatDate(item?.woi_updated_at) || "-",
         });
       });
@@ -596,9 +444,7 @@ const WorkOrder = () => {
     ];
 
     const workbook = XLSX.utils.book_new();
-
     XLSX.utils.book_append_sheet(workbook, worksheet, "Work Items");
-
     XLSX.writeFile(
       workbook,
       `Work_Items_${new Date().toISOString().split("T")[0]}.xlsx`,
@@ -607,25 +453,15 @@ const WorkOrder = () => {
     toast.success("Excel file downloaded successfully");
   };
 
-  console.log("592 employee", workItems);
-
-  // =========================================================
-  // RENDER
-  // =========================================================
-
   return (
     <>
       <div className="mt-16 rounded-xl bg-white p-6 shadow-sm sm:mt-18">
-        {/* =====================================================
-            HEADER
-        ====================================================== */}
-
+        {/* HEADER */}
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-xl font-semibold text-gray-800">
               Printing Jobs
             </h2>
-
             <p className="mt-1 text-sm text-gray-500">
               Showing {filteredWorkItems.length} of {workItems.length} work
               order jobs
@@ -640,7 +476,6 @@ const WorkOrder = () => {
                   className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#00b894] px-5 py-2 text-white transition hover:bg-[#156a58]"
                 >
                   <FaPlusSquare />
-                  {/* <FaNetworkWired /> */}
                   New Job
                 </button>
               </>
@@ -654,12 +489,6 @@ const WorkOrder = () => {
             >
               <FaDatabase /> Work Order
             </button>
-            {/* <button
-              onClick={() => setIsFwoOpen(true)}
-              className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#43c09c] px-5 py-2 text-white transition hover:bg-[#35b08d]"
-            >
-              <LiaFirstOrderAlt /> Add Order
-            </button> */}
 
             {user?.user?.emp_role !== "accountant" && (
               <>
@@ -675,25 +504,20 @@ const WorkOrder = () => {
           </div>
         </div>
 
-        {/* =====================================================
-            FILTER SECTION
-        ====================================================== */}
+        {/* FILTER SECTION */}
 
         <div className="mb-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-8">
             {/* SEARCH */}
-
             <div className="lg:col-span-2">
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
                 Search
               </label>
-
               <div className="relative">
                 <FiSearch
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                   size={18}
                 />
-
                 <input
                   type="text"
                   placeholder="Search JC, printer, media, creative..."
@@ -705,19 +529,16 @@ const WorkOrder = () => {
             </div>
 
             {/* PRINTER */}
-
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
                 Printer
               </label>
-
               <select
                 value={printerFilter}
                 onChange={(e) => setPrinterFilter(e.target.value)}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">All Printers</option>
-
                 {printers.map((printer) => (
                   <option key={printer} value={printer}>
                     {printer}
@@ -727,19 +548,16 @@ const WorkOrder = () => {
             </div>
 
             {/* MEDIA */}
-
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
                 Media
               </label>
-
               <select
                 value={mediaFilter}
                 onChange={(e) => setMediaFilter(e.target.value)}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">All Media</option>
-
                 {medias.map((media) => (
                   <option key={media} value={media}>
                     {media}
@@ -749,19 +567,16 @@ const WorkOrder = () => {
             </div>
 
             {/* STATUS */}
-
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
                 Status
               </label>
-
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="">All Status</option>
-
                 {statuses.map((status) => (
                   <option key={status} value={status}>
                     {status}
@@ -771,12 +586,10 @@ const WorkOrder = () => {
             </div>
 
             {/* START DATE */}
-
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
                 Start Date
               </label>
-
               <input
                 type="date"
                 value={startDate}
@@ -786,12 +599,10 @@ const WorkOrder = () => {
             </div>
 
             {/* END DATE */}
-
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
                 End Date
               </label>
-
               <input
                 type="date"
                 value={endDate}
@@ -801,7 +612,6 @@ const WorkOrder = () => {
             </div>
 
             {/* ACTIONS */}
-
             <div className="flex items-end gap-2">
               <button
                 type="button"
@@ -810,13 +620,12 @@ const WorkOrder = () => {
               >
                 Clear
               </button>
-
               <button
                 type="button"
                 onClick={getAllWorkItems}
                 disabled={loading}
                 title="Refresh Data"
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <FiRefreshCw
                   size={18}
@@ -827,34 +636,25 @@ const WorkOrder = () => {
           </div>
         </div>
 
-        {/* =====================================================
-            TABLE
-        ====================================================== */}
-
+        {/* TABLE */}
         <div className="overflow-x-auto rounded-lg border border-gray-200">
           <table className="w-full min-w-200 text-left text-sm">
             <thead className="border-b border-gray-200 bg-gray-50">
               <tr>
                 <th className="px-4 py-3 font-semibold text-gray-600">ID</th>
-
                 <th className="px-4 py-3 font-semibold text-gray-600">
                   JC Number
                 </th>
-
                 <th className="px-4 py-3 font-semibold text-gray-600">Date</th>
-
                 <th className="px-4 py-3 font-semibold text-gray-600">
                   Printer
                 </th>
-
                 <th className="px-4 py-3 font-semibold text-gray-600">
                   Media Details
                 </th>
-
                 <th className="px-4 py-3 font-semibold text-gray-600">
                   Status
                 </th>
-
                 <th className="px-4 py-3 text-center font-semibold text-gray-600">
                   Actions
                 </th>
@@ -863,7 +663,6 @@ const WorkOrder = () => {
 
             <tbody className="divide-y divide-gray-100">
               {/* LOADING */}
-
               {loading ? (
                 <tr>
                   <td
@@ -886,42 +685,33 @@ const WorkOrder = () => {
                 </tr>
               ) : (
                 /* DATA */
-
                 paginatedWorkItems.map((item, index) => (
                   <tr
                     key={item?.woi_id || index}
                     className="align-top transition hover:bg-gray-50"
                   >
                     {/* ID */}
-
                     <td className="px-4 py-4 text-gray-500">
                       {item?.woi_id || "-"}
                     </td>
 
                     {/* JC NUMBER */}
-
                     <td className="px-4 py-4 font-medium text-gray-700">
                       {item?.woi_jc_number || "-"}
                     </td>
 
                     {/* DATE */}
-
                     <td className="whitespace-nowrap px-4 py-4 text-gray-700">
-                      {/* {formatDate(item?.woi_work_allot_date) || "-"} */}
                       {item?.woi_work_allot_date || "-"}
                     </td>
 
                     {/* PRINTER */}
-
                     <td className="px-4 py-4 text-gray-700">
                       {item?.printer_name || "-"}
                     </td>
 
-                    {/* =================================================
-                          MEDIA DETAILS
-                      ================================================== */}
-
-                    <td className="min-w-[700px] px-4 py-3 align-top">
+                    {/* MEDIA DETAILS */}
+                    <td className="min-w-175 px-4 py-3 align-top">
                       {item?.media_items?.length > 0 ? (
                         <div className="overflow-x-auto rounded-lg border border-gray-200">
                           <table className="w-full border-collapse text-sm">
@@ -945,30 +735,25 @@ const WorkOrder = () => {
                                   <td className="whitespace-nowrap px-3 py-2 font-medium text-gray-700">
                                     {media?.pmm_media || "-"}
                                   </td>
-
                                   <td className="whitespace-nowrap px-3 py-2 text-gray-600">
                                     {media?.woim_size_width || "-"}×{" "}
                                     {media?.woim_size_height || "-"}{" "}
                                     {media?.woim_unit || ""}
                                   </td>
-
                                   <td className="px-3 py-2 text-gray-600">
                                     {media?.woim_quantity ?? 0}
                                   </td>
-
                                   <td className="whitespace-nowrap px-3 py-2 text-gray-700">
                                     {media?.woim_area
                                       ? `${media.woim_area} Sq.Ft`
                                       : "-"}
                                   </td>
-
                                   <td
                                     className="max-w-40 truncate px-3 py-2 text-gray-600"
                                     title={media?.woim_creative || ""}
                                   >
                                     {media?.woim_creative || "-"}
                                   </td>
-
                                   <td className="px-3 py-2 text-center">
                                     {media?.woim_creative_image ? (
                                       <button
@@ -1000,7 +785,6 @@ const WorkOrder = () => {
                     </td>
 
                     {/* STATUS */}
-
                     <td className="px-4 py-4">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
@@ -1021,11 +805,9 @@ const WorkOrder = () => {
                     </td>
 
                     {/* ACTIONS */}
-
                     <td className="px-4 py-4">
                       <div className="flex items-center justify-center gap-2">
                         {/* SHARE */}
-
                         <button
                           onClick={() => handlePrintShare(item)}
                           className="rounded-lg bg-blue-50 p-2 text-blue-600 transition hover:bg-blue-100"
@@ -1033,7 +815,6 @@ const WorkOrder = () => {
                         >
                           <FaShareAltSquare size={16} />
                         </button>
-
                         {item?.woi_status !== "WO_Issued" && (
                           <>
                             {user?.user?.emp_role !== "accountant" && (
@@ -1050,7 +831,6 @@ const WorkOrder = () => {
                             {/* UPDATE */}
 
                             {/* DELETE */}
-
                             {user?.user?.emp_role === "admin" && (
                               <>
                                 <button
@@ -1072,10 +852,7 @@ const WorkOrder = () => {
             </tbody>
           </table>
 
-          {/* =================================================
-              PAGINATION
-          ================================================== */}
-
+          {/* PAGINATION */}
           {totalPages > 1 && (
             <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-200 px-4 py-4 sm:flex-row">
               <p className="text-sm text-gray-500">
@@ -1099,7 +876,6 @@ const WorkOrder = () => {
 
               <div className="flex items-center gap-1">
                 {/* PREVIOUS */}
-
                 <button
                   onClick={() =>
                     setCurrentPage((prev) => Math.max(prev - 1, 1))
@@ -1111,7 +887,6 @@ const WorkOrder = () => {
                 </button>
 
                 {/* PAGE NUMBERS */}
-
                 {getPageNumbers().map((page, index) =>
                   page === "..." ? (
                     <span
@@ -1136,7 +911,6 @@ const WorkOrder = () => {
                 )}
 
                 {/* NEXT */}
-
                 <button
                   onClick={() =>
                     setCurrentPage((prev) => Math.min(prev + 1, totalPages))
@@ -1151,10 +925,7 @@ const WorkOrder = () => {
           )}
         </div>
 
-        {/* =====================================================
-            EXCEL
-        ====================================================== */}
-
+        {/* EXCEL */}
         <div className="mt-3 flex justify-end">
           <button
             onClick={downloadExcel}
@@ -1167,10 +938,7 @@ const WorkOrder = () => {
         </div>
       </div>
 
-      {/* =======================================================
-          ADD WORK ITEM
-      ======================================================== */}
-
+      {/* ADD WORK ITEM */}
       <AddWorkItemsModel
         isItemOpen={addModel}
         onItemClose={() => setAddModel(false)}
@@ -1180,10 +948,7 @@ const WorkOrder = () => {
         getAllPrinterMaster={getAllPrinterMaster}
       />
 
-      {/* =======================================================
-          UPDATE WORK ITEM
-      ======================================================== */}
-
+      {/* UPDATE WORK ITEM */}
       <UpdateWorkItemsModel
         isItemOpen={updateModel}
         onItemClose={() => {
@@ -1195,10 +960,7 @@ const WorkOrder = () => {
         selectedWorkItem={selected}
       />
 
-      {/* =======================================================
-          PRINTER MASTER
-      ======================================================== */}
-
+      {/* PRINTER MASTER */}
       <PrinterMasterModel
         isOpen={printerMasterTable}
         onClose={() => setPrinterMasterTable(false)}
@@ -1207,16 +969,12 @@ const WorkOrder = () => {
         mediaType={mediaType}
       />
 
-      {/* =======================================================
-          IMAGE PREVIEW
-      ======================================================== */}
-
+      {/* IMAGE PREVIEW */}
       <ImagePreviewModal
         isOpen={imagePreview.isOpen}
         imageUrl={imagePreview.imageUrl}
         onClose={closeImagePreview}
       />
-
       <WorkOrderShareModal
         isOpen={shareModel}
         onClose={() => {
@@ -1231,7 +989,6 @@ const WorkOrder = () => {
         onClose={() => setIsFwoOpen(false)}
         onSaved={() => {
           setIsFwoOpen(false);
-          // Refresh your final work order list here.
         }}
       />
     </>

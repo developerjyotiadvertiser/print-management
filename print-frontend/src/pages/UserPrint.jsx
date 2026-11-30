@@ -38,7 +38,6 @@ const UserPrint = () => {
     try {
       setLoading(true);
       const response = await axios.get(`${apiUrl}/api/print/get-all-print`);
-
       if (response.data?.data?.success) {
         setPrintRecords(response?.data?.data?.data || []);
       } else {
@@ -67,7 +66,6 @@ const UserPrint = () => {
     if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(date)) {
       const [datePart, timePart] = date.split(" ");
       const [year, month, day] = datePart.split("-");
-
       return `${day}-${month}-${year} ${timePart}`;
     }
 
@@ -79,13 +77,11 @@ const UserPrint = () => {
   const filteredPrintRecords = useMemo(() => {
     return printRecords.filter((print) => {
       const searchValue = search.toLowerCase();
-
       const matchesSearch =
         !search ||
         print?.media_type?.toLowerCase().includes(searchValue) ||
         print?.remarks?.toLowerCase().includes(searchValue) ||
         print?.creative?.toLowerCase().includes(searchValue);
-
       const matchesMediaType =
         !mediaTypeFilter || print?.media_type === mediaTypeFilter;
 
@@ -93,7 +89,6 @@ const UserPrint = () => {
 
       // Convert print date to YYYY-MM-DD for comparison
       let printDate = "";
-
       if (print?.print_date) {
         const date = print.print_date;
 
@@ -101,7 +96,6 @@ const UserPrint = () => {
         if (/^\d{2}-\d{2}-\d{4} /.test(date)) {
           const [datePart] = date.split(" ");
           const [day, month, year] = datePart.split("-");
-
           printDate = `${year}-${month}-${day}`;
         }
 
@@ -112,9 +106,7 @@ const UserPrint = () => {
       }
 
       const matchesStartDate = !startDate || printDate >= startDate;
-
       const matchesEndDate = !endDate || printDate <= endDate;
-
       return (
         matchesSearch &&
         matchesMediaType &&
@@ -329,31 +321,23 @@ const UserPrint = () => {
                   Creative
                 </th>
                 <th className="px-5 py-3 font-semibold text-gray-600">Date</th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Media Type
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">Width</th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Height
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">Unit</th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Quantity
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Quality Print
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Total Area
                 </th>
-
                 <th className="px-5 py-3 font-semibold text-gray-600">Brand</th>
                 <th className="px-5 py-3 font-semibold text-gray-600">
                   Remark
@@ -446,7 +430,7 @@ const UserPrint = () => {
                     </td>
                     <td className="px-5 py-4 text-gray-600 max-w-xs">
                       <p
-                        className="line-clamp-2 min-h-[3rem]"
+                        className="line-clamp-2 min-h-12"
                         title={print?.remark_one}
                       >
                         {print?.remark_one || "-"}
@@ -464,15 +448,6 @@ const UserPrint = () => {
                         >
                           <FiEdit size={16} />
                         </button>
-
-                        {/* Delete */}
-                        {/* <button
-                          onClick={() => handleDelete(print?.print_id)}
-                          className="p-2 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 transition"
-                          title="Delete Print Record"
-                        >
-                          <FiTrash2 size={16} />
-                        </button> */}
                       </div>
                     </td>
                   </tr>
