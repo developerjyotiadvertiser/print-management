@@ -38,6 +38,8 @@ const UpdateChallanModel = ({
       ? selected.prints
       : [];
 
+    console.log("41 selectedPrints", selectedPrints);
+
     setFormData({
       ch_id: selected.ch_id || "",
       ch_client_id: selected.ch_client_id || "",
@@ -54,6 +56,7 @@ const UpdateChallanModel = ({
         pci_id: print.pci_id ?? null,
         pci_ch_id: print.pci_ch_id || selected.ch_id || "",
         pci_print_id: print.pci_print_id || "",
+        pci_jc_number: print.pci_jc_number || "",
         pci_description: print.pci_description || "",
         pci_creative: print.pci_creative || "",
         pci_height: print.pci_height || "",
@@ -151,6 +154,7 @@ const UpdateChallanModel = ({
         updatedPrints[index] = {
           ...updatedPrints[index],
           pci_print_id: value,
+          pci_jc_number: print.pci_jc_number || "",
           pci_description: selectedPrint?.media_type || "",
           pci_creative: selectedPrint.creative || "",
           pci_height: selectedPrint.height || "",
@@ -567,9 +571,17 @@ const UpdateChallanModel = ({
                     >
                       {/* Print header */}
                       <div className="mb-4 flex items-center justify-between">
-                        <h4 className="font-semibold text-gray-700">
-                          Print #{index + 1}
-                        </h4>
+                        <div className="flex items-center gap-3">
+                          <h4 className="font-semibold text-gray-700">
+                            Print #{index + 1}
+                          </h4>
+
+                          {print.pci_jc_number && (
+                            <span className="rounded-md bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+                              {print.pci_jc_number}
+                            </span>
+                          )}
+                        </div>
                         <button
                           type="button"
                           onClick={() => handleRemovePrint(index)}

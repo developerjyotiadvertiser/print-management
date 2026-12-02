@@ -142,6 +142,8 @@ const ChallanPage = () => {
     return "";
   };
 
+  console.log("145 ChallanRecords", ChallanRecords);
+
   // FILTER CHALLANS
   const filteredChallanRecords = useMemo(() => {
     return ChallanRecords.filter((challan) => {

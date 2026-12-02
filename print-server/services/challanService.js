@@ -72,6 +72,7 @@ const saveChallanService = async (data) => {
       INSERT INTO print_challan_items (
         pci_ch_id,
         pci_print_id,
+        pci_jc_number,
         pci_description,
         pci_creative,
         pci_height,
@@ -82,13 +83,14 @@ const saveChallanService = async (data) => {
         pci_location,
         pci_created_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     for (const print of prints) {
       await connection.query(printSql, [
         ch_id,
         print.pci_print_id || null,
+        print.pci_jc_number || null,
         print.pci_description || null,
         print.pci_creative || null,
         print.pci_height || null,
@@ -146,6 +148,7 @@ const saveChallanService = async (data) => {
                   'pci_id', i.pci_id,
                   'pci_ch_id', i.pci_ch_id,
                   'pci_print_id', i.pci_print_id,
+                  'pci_jc_number', i.pci_jc_number,
                   'pci_description', i.pci_description,
                   'pci_creative', i.pci_creative,
                   'pci_height', i.pci_height,
@@ -228,33 +231,138 @@ const saveChallanService = async (data) => {
   }
 };
 
+// const getAllChallanService = async () => {
+//   try {
+//     const [rows] = await pool.query(`
+//       SELECT
+//         /* Challan details */
+//         c.ch_id,
+//         c.ch_client_id,
+//         c.ch_date,
+//         c.ch_delivered_to,
+//         c.ch_phone,
+//         c.ch_remark,
+//          c.ch_pr_name,
+//         c.ch_pr_phone,
+//         c.ch_created_at,
+
+//         /* Client details */
+//         p.client_id,
+//         p.client_name,
+//         p.client_contact,
+//         p.client_address,
+//         p.pan_number,
+//         p.gst_number,
+//         p.pincode,
+//         p.client_created_at,
+//         p.client_updated_at,
+
+//         /* Print items */
+//         COALESCE(
+//           JSON_ARRAYAGG(
+//             CASE
+//               WHEN i.pci_id IS NOT NULL THEN
+//                 JSON_OBJECT(
+//                   'pci_id', i.pci_id,
+//                   'pci_ch_id', i.pci_ch_id,
+//                   'pci_print_id', i.pci_print_id,
+//                   'pci_description', i.pci_description,
+//                   'pci_creative', i.pci_creative,
+//                   'pci_height', i.pci_height,
+//                   'pci_width', i.pci_width,
+//                   'pci_quantity', i.pci_quantity,
+//                   'pci_size_unit', i.pci_size_unit,
+//                   'pci_area', i.pci_area,
+//                   'pci_location', i.pci_location,
+//                   'pci_created_at', i.pci_created_at
+//                 )
+//             END
+//           ),
+//           JSON_ARRAY()
+//         ) AS prints
+
+//       FROM print_challan c
+
+//       /* Challan -> Client */
+//       LEFT JOIN print_party_master p
+//         ON c.ch_client_id = p.client_id
+
+//       /* Challan -> Print Items */
+//       LEFT JOIN print_challan_items i
+//         ON c.ch_id = i.pci_ch_id
+
+//       GROUP BY
+//         c.ch_id,
+//         c.ch_client_id,
+//         c.ch_date,
+//         c.ch_delivered_to,
+//         c.ch_phone,
+//         c.ch_remark,
+//          c.ch_pr_name,
+//         c.ch_pr_phone,
+//         c.ch_created_at,
+
+//         i.pci_creative,
+
+//         p.client_id,
+//         p.client_name,
+//         p.client_contact,
+//         p.client_address,
+//         p.pan_number,
+//         p.gst_number,
+//         p.pincode,
+//         p.client_created_at,
+//         p.client_updated_at
+
+//       ORDER BY c.ch_id DESC
+//     `);
+
+//     const normalizedRows = rows.map((row) => ({
+//       ...row,
+//       prints:
+//         typeof row.prints === "string"
+//           ? JSON.parse(row.prints)
+//           : row.prints || [],
+//     }));
+
+//     return {
+//       success: true,
+//       data: normalizedRows,
+//     };
+
+//   } catch (error) {
+//     console.error("Get All Challan Service Error:", error);
+//     throw error;
+//   }
+// };
+
 const getAllChallanService = async () => {
   try {
     const [rows] = await pool.query(`
-      SELECT 
-        /* Challan details */
+      SELECT
         c.ch_id,
-        c.ch_client_id,
-        c.ch_date,
-        c.ch_delivered_to,
-        c.ch_phone,
-        c.ch_remark,
-         c.ch_pr_name,
-        c.ch_pr_phone,
-        c.ch_created_at,
 
-        /* Client details */
-        p.client_id,
-        p.client_name,
-        p.client_contact,
-        p.client_address,
-        p.pan_number,
-        p.gst_number,
-        p.pincode,
-        p.client_created_at,
-        p.client_updated_at,
+        MAX(c.ch_client_id) AS ch_client_id,
+        MAX(c.ch_date) AS ch_date,
+        MAX(c.ch_delivered_to) AS ch_delivered_to,
+        MAX(c.ch_phone) AS ch_phone,
+        MAX(c.ch_remark) AS ch_remark,
+        MAX(c.ch_pr_name) AS ch_pr_name,
+        MAX(c.ch_pr_phone) AS ch_pr_phone,
+        MAX(c.ch_created_at) AS ch_created_at,
 
-        /* Print items */
+        /* Client Details */
+        MAX(p.client_id) AS client_id,
+        MAX(p.client_name) AS client_name,
+        MAX(p.client_contact) AS client_contact,
+        MAX(p.client_address) AS client_address,
+        MAX(p.pan_number) AS pan_number,
+        MAX(p.gst_number) AS gst_number,
+        MAX(p.pincode) AS pincode,
+        MAX(p.client_created_at) AS client_created_at,
+        MAX(p.client_updated_at) AS client_updated_at,
+
+        /* Print Items */
         COALESCE(
           JSON_ARRAYAGG(
             CASE
@@ -263,6 +371,7 @@ const getAllChallanService = async () => {
                   'pci_id', i.pci_id,
                   'pci_ch_id', i.pci_ch_id,
                   'pci_print_id', i.pci_print_id,
+                  'pci_jc_number', i.pci_jc_number,
                   'pci_description', i.pci_description,
                   'pci_creative', i.pci_creative,
                   'pci_height', i.pci_height,
@@ -280,36 +389,13 @@ const getAllChallanService = async () => {
 
       FROM print_challan c
 
-      /* Challan -> Client */
       LEFT JOIN print_party_master p
         ON c.ch_client_id = p.client_id
 
-      /* Challan -> Print Items */
       LEFT JOIN print_challan_items i
         ON c.ch_id = i.pci_ch_id
 
-      GROUP BY 
-        c.ch_id,
-        c.ch_client_id,
-        c.ch_date,
-        c.ch_delivered_to,
-        c.ch_phone,
-        c.ch_remark,
-         c.ch_pr_name,
-        c.ch_pr_phone,
-        c.ch_created_at,
-        
-        i.pci_creative,
-
-        p.client_id,
-        p.client_name,
-        p.client_contact,
-        p.client_address,
-        p.pan_number,
-        p.gst_number,
-        p.pincode,
-        p.client_created_at,
-        p.client_updated_at
+      GROUP BY c.ch_id
 
       ORDER BY c.ch_id DESC
     `);
@@ -457,6 +543,11 @@ const updateChallanService = async (challan_id, data) => {
             itemValues.push(print.pci_print_id);
           }
 
+          if (print.pci_jc_number !== undefined) {
+            itemFields.push("pci_jc_number = ?");
+            itemValues.push(print.pci_jc_number);
+          }
+
           if (print.pci_description !== undefined) {
             itemFields.push("pci_description = ?");
             itemValues.push(print.pci_description);
@@ -526,6 +617,7 @@ const updateChallanService = async (challan_id, data) => {
             INSERT INTO print_challan_items (
               pci_ch_id,
               pci_print_id,
+              pci_jc_number,
               pci_description,
               pci_creative,
               pci_height,
@@ -543,6 +635,7 @@ const updateChallanService = async (challan_id, data) => {
           const insertPrintValues = [
             challan_id,
             print.pci_print_id ?? null,
+            print.pci_jc_number ?? null,
             print.pci_description ?? null,
             print.pci_creative ?? null,
             print.pci_height ?? null,

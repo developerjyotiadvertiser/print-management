@@ -30,6 +30,7 @@ const AddChallanModel = ({
 
   const initialPrint = {
     pci_print_id: null,
+    pci_jc_number: null,
     pci_description: "",
     pci_creative: "",
     pci_height: "",
@@ -50,6 +51,8 @@ const AddChallanModel = ({
   const [manualChallan, setManualChallan] = useState(false);
   const [selectJcNumber, setSelectJcNumber] = useState([]);
   const [printSource, setPrintSource] = useState("work_order");
+
+  console.log("56 selectJcNumber", selectJcNumber);
 
   const handlePrintSourceChange = (source) => {
     setPrintSource(source);
@@ -80,22 +83,6 @@ const AddChallanModel = ({
     setSelectedPrint(challan);
     setChallanPrintModel(true);
   };
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClickOutside = (e) => {
-      if (modalRef.current && !modalRef.current.contains(e.target)) {
-        if (!loading) {
-          onClose();
-        }
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen, onClose, loading]);
 
   useEffect(() => {
     const { pci_width, pci_height, pci_size_unit, pci_quantity } = currentPrint;
@@ -222,6 +209,7 @@ const AddChallanModel = ({
 
           setCurrentPrint({
             pci_print_id: selectedPrint.woim_id,
+            pci_jc_number: selectJcNumber.woi_jc_number,
             pci_description: selectedPrint.pmm_media || "",
             pci_creative: selectedPrint.woim_creative || "",
             pci_height: selectedPrint.woim_size_height || "",
@@ -243,6 +231,7 @@ const AddChallanModel = ({
         if (selectedPrint) {
           setCurrentPrint({
             pci_print_id: selectedPrint.print_id,
+            pci_jc_number: null,
             pci_description: selectedPrint.media_type || "",
             pci_creative: selectedPrint.creative || "",
             pci_height: selectedPrint.height || "",
@@ -333,6 +322,8 @@ const AddChallanModel = ({
     setCurrentPrint(initialPrint);
   };
 
+  console.log("325 formData", formData);
+
   // SUBMIT CHALLAN
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -380,8 +371,26 @@ const AddChallanModel = ({
     setFormData(initialFormData);
     setCurrentPrint(initialPrint);
     setEditingIndex(null);
+    setSelectJcNumber(null);
     onClose();
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (e) => {
+      if (modalRef.current && !modalRef.current.contains(e.target)) {
+        if (!loading) {
+          handleClose();
+          onClose();
+        }
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen, onClose, loading]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -599,26 +608,46 @@ const AddChallanModel = ({
                         Select Printer with JC Number
                       </label>
 
-                      <select
-                        name="selectJcNumber"
-                        value={selectJcNumber?.woi_jc_number || ""}
-                        onChange={(e) => {
-                          const selectedItem = workItems?.find(
-                            (item) => item.woi_jc_number === e.target.value,
-                          );
+                      <div className="flex items-center gap-2">
+                        <select
+                          name="selectJcNumber"
+                          value={selectJcNumber?.woi_id || ""}
+                          onChange={(e) => {
+                            const selectedItem = workItems?.find(
+                              (item) =>
+                                String(item.woi_id) === String(e.target.value),
+                            );
 
-                          setSelectJcNumber(selectedItem || null);
-                          setCurrentPrint(initialPrint);
-                          setEditingIndex(null);
+                            setSelectJcNumber(selectedItem || null);
+                            setCurrentPrint(initialPrint);
+                            setEditingIndex(null);
+                          }}
+                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
+                        >
+                          <option value="">-- Select JC Number --</option>
 
-                          if (selectedItem) {
+                          {workItems?.map((item, index) => (
+                            <option key={index} value={item?.woi_id}>
+                              {item?.woi_id}-{item?.woi_jc_number} -{" "}
+                              {item?.printer_name}
+                            </option>
+                          ))}
+                        </select>
+
+                        <button
+                          type="button"
+                          disabled={!selectJcNumber}
+                          onClick={() => {
+                            if (!selectJcNumber) return;
+
                             const prefilledPrints =
-                              selectedItem.media_items?.map((item) => {
+                              selectJcNumber.media_items?.map((item) => {
                                 const width = Number(item.woim_size_width) || 0;
                                 const height =
                                   Number(item.woim_size_height) || 0;
                                 const quantity =
                                   Number(item.woim_quantity) || 1;
+
                                 const unit = String(item.woim_unit || "inch")
                                   .trim()
                                   .toLowerCase();
@@ -631,6 +660,7 @@ const AddChallanModel = ({
 
                                 return {
                                   pci_print_id: item.woim_id,
+                                  pci_jc_number: selectJcNumber.woi_jc_number,
                                   pci_description: item.pmm_media || "",
                                   pci_creative: item.woim_creative || "",
                                   pci_height: item.woim_size_height || "",
@@ -640,28 +670,27 @@ const AddChallanModel = ({
                                   pci_area: area.toFixed(2),
                                   pci_location: item.woim_location || "",
                                 };
-                              });
+                              }) || [];
+
+                            if (prefilledPrints.length === 0) {
+                              toast.error(
+                                "No media records found for this JC Number",
+                              );
+                              return;
+                            }
 
                             setFormData((prev) => ({
                               ...prev,
-                              prints: [
-                                ...prev.prints,
-                                ...(prefilledPrints || []),
-                              ],
+                              prints: [...prev.prints, ...prefilledPrints],
                             }));
-                          }
-                        }}
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
-                      >
-                        <option value="">-- Select JC Number --</option>
 
-                        {workItems?.map((item, index) => (
-                          <option key={index} value={item?.woi_jc_number}>
-                            {item?.woi_id}-{item?.woi_jc_number} -{" "}
-                            {item?.printer_name}
-                          </option>
-                        ))}
-                      </select>
+                            toast.success("Records added successfully");
+                          }}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-green-600 text-xl font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -947,7 +976,7 @@ const AddChallanModel = ({
                       : "bg-blue-600 hover:bg-blue-700"
                   }`}
                 >
-                  {loading ? "Saving..." : "Add Challan"}
+                  {loading ? "Saving..." : "Create Challan"}
                 </button>
               </div>
             </form>
