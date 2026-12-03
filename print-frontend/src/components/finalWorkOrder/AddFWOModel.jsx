@@ -2,7 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { FiX, FiSearch, FiSave } from "react-icons/fi";
 
-const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
+const AddFWOModel = ({
+  isOpen,
+  onClose,
+  onSaved,
+  getAllWorkOrders,
+  workOrders,
+}) => {
   const modalRef = useRef(null);
   const apiUrl = import.meta.env.VITE_API_URL;
   const [printers, setPrinters] = useState([]);
@@ -63,6 +69,33 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
     fetchPrinters();
   }, [isOpen]);
 
+  // FORMAT DATE
+  const formatDate = (date) => {
+    if (!date) return "";
+
+    // DD-MM-YYYY HH:mm:ss
+    if (/^\d{2}-\d{2}-\d{4}/.test(date)) {
+      const [datePart, timePart] = date.split(" ");
+
+      if (!timePart) {
+        return datePart;
+      }
+
+      return `${datePart} ${timePart}`;
+    }
+
+    // YYYY-MM-DD HH:mm:ss
+    if (/^\d{4}-\d{2}-\d{2}/.test(date)) {
+      const [datePart, timePart] = date.split(" ");
+      const [year, month, day] = datePart.split("-");
+      return timePart
+        ? `${day}-${month}-${year} ${timePart}`
+        : `${day}-${month}-${year}`;
+    }
+
+    return date;
+  };
+
   // Fetch work items whenever the selected printer changes
   useEffect(() => {
     if (!selectedPrinter) {
@@ -86,7 +119,8 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
           items.filter(
             (item) =>
               String(item.woi_printer_name) === String(selectedPrinter) &&
-              item.woi_status !== "WO_Issued",
+              item.woi_status !== "WO_Issued" &&
+              item.woi_status !== "Cancelled",
           ),
         );
       } catch (error) {
@@ -100,6 +134,8 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
 
     fetchWorkItems();
   }, [apiUrl, selectedPrinter]);
+
+  console.log("131 WorkItems", workItems);
 
   // Select / deselect an item
   const toggleItem = (woiId) => {
@@ -236,6 +272,7 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
       if (response.data?.success) {
         alert("Final work order created successfully.");
         onSaved?.(response.data.data);
+        await getAllWorkOrders();
         onClose();
       }
     } catch (error) {
@@ -369,6 +406,10 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
 
         <form onSubmit={handleSave} className="flex min-h-0 flex-1 flex-col">
           <div className="flex-1 space-y-5 overflow-y-auto p-5">
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Work Order Number: {workOrders[0]?.fwo_number?.split("-")[0]}-
+              {Number(workOrders[0]?.fwo_number?.split("-")[1] || 0) + 1}
+            </label>
             {/* Printer and date */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
@@ -571,7 +612,7 @@ const AddFWOModel = ({ isOpen, onClose, onSaved }) => {
                             {item.woi_jc_number}
                           </td>
                           <td className="px-4 py-4">
-                            {item.woi_work_allot_date}
+                            {formatDate(item.woi_work_allot_date)}
                           </td>
                           <td className="px-4 py-4">
                             {item.printer_name || "-"}

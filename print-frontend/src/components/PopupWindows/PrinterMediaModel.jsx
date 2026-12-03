@@ -7,6 +7,7 @@ const PrinterMediaModel = ({
   onMediaClose,
   selected,
   mediaType,
+  getAllMediaType,
 }) => {
   const modalRef = useRef();
   const [loading, setLoading] = useState(false);
@@ -69,7 +70,11 @@ const PrinterMediaModel = ({
             <IoClose className="text-2xl" />
           </button>
         </div>
-        <WorkOrderMediaTable selectedPrinter={selected} mediaType={mediaType} />
+        <WorkOrderMediaTable
+          selectedPrinter={selected}
+          mediaType={mediaType}
+          getAllMediaType={getAllMediaType}
+        />
       </div>
     </div>
   );

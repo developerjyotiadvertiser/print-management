@@ -3,6 +3,7 @@ import { FiX, FiDownload, FiFileText, FiImage } from "react-icons/fi";
 import html2canvas from "html2canvas-pro";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import customFont from "../../assets/candara-font-family/Candara_Bold.ttf";
 
 const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
   const previewRef = useRef(null);
@@ -160,6 +161,21 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
     }
   };
 
+  const loadCustomFont = async (pdf) => {
+    const response = await fetch(customFont);
+    const buffer = await response.arrayBuffer();
+
+    const base64 = btoa(
+      new Uint8Array(buffer).reduce(
+        (data, byte) => data + String.fromCharCode(byte),
+        "",
+      ),
+    );
+
+    pdf.addFileToVFS("CustomFont.ttf", base64);
+    pdf.addFont("CustomFont.ttf", "CustomFont", "normal");
+  };
+
   const downloadPDF = async () => {
     try {
       setDownloading("pdf");
@@ -169,14 +185,17 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
         format: "a4",
       });
 
+      await loadCustomFont(pdf);
+
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
       const margin = 10;
 
       // Company Header
-      const addHeader = () => {
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(20);
+      const addHeader = async () => {
+        pdf.setFont("CustomFont", "normal");
+        pdf.setFontSize(24);
+        pdf.setFont("CustomFont");
         pdf.text("JYOTI ADVERTISERS", margin, 18);
         pdf.setFont("helvetica", "normal");
         pdf.setFontSize(9);
@@ -401,11 +420,12 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
       finalY += 6;
 
       const terms = [
-        "All work shall be completed as per the approved work order and specifications.",
-        "Any changes in size, quantity, material or specifications will be charged additionally.",
-        "The printer is responsible for maintaining the quality of printing and materials as agreed.",
-        "Any discrepancy in the supplied work must be reported immediately.",
+        "Any expense additionally to the above will not be entertained unless it is approved.",
+        "The cost indicated is for satisfactory supply / Excution any deviation default of supply / supply on time / services, amount will be subject to deduction on prorate basis.",
+        "Please enclose copy of W.O. along with the bill and specify work.",
         "Payment shall be processed as per the mutually agreed terms.",
+        "GST extra as per actual.",
+        "All disputes are subject to Jabalpur Jurisdiction.",
       ];
 
       pdf.setFont("helvetica", "bold");
@@ -749,21 +769,23 @@ const PreviewFinalWorkOrderModel = ({ isOpen, onClose, workOrder }) => {
                   </li>
                   <li>
                     The cost indicated is for satisfactory supply / Excution any
-                    deviation default of supply / supply on time / services.
+                    deviation default of supply / supply on time / services,
                     amount will be subject to deduction on prorate basis.
                   </li>
-                  <li>
+                  {/* <li>
                     Payment should be done after 60 days of complition / supply
                     / installation of job.
-                  </li>
+                  </li> */}
                   <li>
-                    Please enclose W.O. No. with your bill and soecify work.
+                    Please enclose copy of W.O. along with the bill and specify
+                    work.
                   </li>
-                  <li>All disputes are subject to Jabalpur Jurisdiction.</li>
+
                   <li>
                     Payment shall be processed as per the mutually agreed terms.
                   </li>
                   <li>GST extra as per actual.</li>
+                  <li>All disputes are subject to Jabalpur Jurisdiction.</li>
                 </ol>
 
                 {workOrder.fwo_remarks && (

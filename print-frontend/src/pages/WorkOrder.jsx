@@ -702,7 +702,7 @@ const WorkOrder = () => {
 
                     {/* DATE */}
                     <td className="whitespace-nowrap px-4 py-4 text-gray-700">
-                      {item?.woi_work_allot_date || "-"}
+                      {formatDate(item?.woi_work_allot_date) || "-"}
                     </td>
 
                     {/* PRINTER */}
@@ -967,6 +967,7 @@ const WorkOrder = () => {
         getAllPrinterMaster={getAllPrinterMaster}
         printerMaster={printerMaster}
         mediaType={mediaType}
+        getAllMediaType={getAllMediaType}
       />
 
       {/* IMAGE PREVIEW */}

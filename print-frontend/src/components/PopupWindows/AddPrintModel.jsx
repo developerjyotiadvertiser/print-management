@@ -25,6 +25,7 @@ const AddPrintModel = ({ isOpen, onClose, getAllPrintData }) => {
   const [mediaTypes, setMediaTypes] = useState([]);
   const apiUrl = import.meta.env.VITE_API_URL;
   const [loading, setLoading] = useState(false);
+  const [mediaItem, setMediaItem] = useState([]);
 
   const getAllMediaTypes = async () => {
     try {
@@ -38,9 +39,23 @@ const AddPrintModel = ({ isOpen, onClose, getAllPrintData }) => {
     }
   };
 
+  // Fetch all media type
+  const getAllMediaItems = async () => {
+    try {
+      setLoading(true);
+      const { data } = await axios.get(`${apiUrl}/api/media/get-all-media`);
+      setMediaItem(data?.data?.data || []);
+    } catch (error) {
+      console.error("Error fetching employees:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (isOpen) {
       getAllMediaTypes();
+      getAllMediaItems();
     }
   }, [isOpen]);
 
@@ -391,6 +406,7 @@ const AddPrintModel = ({ isOpen, onClose, getAllPrintData }) => {
         isOpen={isMediaTypeModalOpen}
         onClose={() => setIsMediaTypeModalOpen(false)}
         getAllMediaTypes={getAllMediaTypes}
+        
         onMediaTypeAdded={(newMediaType) => {
           if (newMediaType?.mt_id) {
             setFormData((prev) => ({

@@ -16,6 +16,7 @@ const AddMediaItemsModel = ({
     mt_name: "",
     mt_status: "active",
   });
+  const [mediaType, setMediaType] = useState([]);
 
   const [loading, setLoading] = useState(false);
 
@@ -83,6 +84,8 @@ const AddMediaItemsModel = ({
         onItemClose();
       }
     } catch (error) {
+      console.log("86 error", error);
+
       toast.error(error.response?.data?.message || "Failed to add media type.");
     } finally {
       setLoading(false);

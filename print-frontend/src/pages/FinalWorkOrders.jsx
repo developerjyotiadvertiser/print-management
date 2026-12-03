@@ -613,7 +613,7 @@ const FinalWorkOrders = () => {
                             )}
                           </>
                         )}
-
+                        {/* 
                         {item?.fwo_status === "Finalized" && (
                           <>
                             <button
@@ -624,7 +624,7 @@ const FinalWorkOrders = () => {
                               <FaRupeeSign size={16} />
                             </button>
                           </>
-                        )}
+                        )} */}
                       </div>
                     </td>
                   </tr>
@@ -740,6 +740,8 @@ const FinalWorkOrders = () => {
         onSaved={() => {
           setIsFwoOpen(false);
         }}
+        workOrders={workOrders}
+        getAllWorkOrders={getAllWorkOrders}
       />
 
       <PreviewFinalWorkOrderModel

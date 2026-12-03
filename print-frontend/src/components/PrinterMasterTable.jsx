@@ -12,6 +12,7 @@ const PrinterMasterTable = ({
   getAllPrinterMaster,
   printerMaster,
   mediaType,
+  getAllMediaType,
 }) => {
   const user = useSelector((state) => state?.user?.currentUser);
   const [loading, setLoading] = useState(false);
@@ -239,6 +240,7 @@ const PrinterMasterTable = ({
         onMediaClose={() => setPrintMediaViewModel(false)}
         selected={selected}
         mediaType={mediaType}
+        getAllMediaType={getAllMediaType}
       />
     </>
   );

@@ -10,6 +10,7 @@ const AddPrinterMediaModel = ({
   selected,
   mediaType,
   getAllMediaMaster,
+  getAllMediaType,
 }) => {
   const modalRef = useRef();
   const apiUrl = import.meta.env.VITE_API_URL;
@@ -49,6 +50,8 @@ const AddPrinterMediaModel = ({
         `${apiUrl}/api/printer-master/save-printer-media`,
         formData,
       );
+
+      getAllMediaType();
 
       if (response.data.success) {
         toast.success(response.data.message);
@@ -175,6 +178,7 @@ const AddPrinterMediaModel = ({
         onItemClose={() => setIsMediaItemModalOpen(false)}
         getAllMediaMaster={getAllMediaMaster}
         mediaType={mediaType}
+        getAllMediaType={getAllMediaType}
       />
     </>
   );

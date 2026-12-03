@@ -5,7 +5,11 @@ import { useSelector } from "react-redux";
 import AddPrinterMediaModel from "./PopupWindows/AddPrinterMediaModel";
 import UpdatePrinterMediaModel from "./PopupWindows/UpdatePrinterMediaModel";
 
-const WorkOrderMediaTable = ({ selectedPrinter, mediaType }) => {
+const WorkOrderMediaTable = ({
+  selectedPrinter,
+  mediaType,
+  getAllMediaType,
+}) => {
   const user = useSelector((state) => state?.user?.currentUser);
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -174,6 +178,7 @@ const WorkOrderMediaTable = ({ selectedPrinter, mediaType }) => {
         selected={selectedPrinter}
         mediaType={mediaType}
         getAllMediaMaster={getAllMediaMaster}
+        getAllMediaType={getAllMediaType}
       />
 
       <UpdatePrinterMediaModel

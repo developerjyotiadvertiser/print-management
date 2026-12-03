@@ -9,6 +9,7 @@ const PrinterMasterModel = ({
   getAllPrinterMaster,
   printerMaster,
   mediaType,
+  getAllMediaType,
 }) => {
   const modalRef = useRef();
   const [loading, setLoading] = useState(false);
@@ -81,6 +82,7 @@ const PrinterMasterModel = ({
           getAllPrinterMaster={getAllPrinterMaster}
           printerMaster={printerMaster}
           mediaType={mediaType}
+          getAllMediaType={getAllMediaType}
         />
       </div>
     </div>
