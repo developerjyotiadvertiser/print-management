@@ -11,6 +11,7 @@ import ChallanPage from "./pages/ChallanPage";
 import WorkOrder from "./pages/WorkOrder";
 import FinalWorkOrders from "./pages/FinalWorkOrders";
 import FloatingUnitConverter from "./utils/FloatingUnitConverter";
+import CampaignDataPage from "./pages/CampaignDataPage";
 
 const App = () => {
   const user = useSelector((state) => state?.user?.currentUser);
@@ -93,6 +94,7 @@ const App = () => {
           <>
             <Route path="/work-order-jobs" element={<WorkOrder />} />
             <Route path="/view-work-order" element={<FinalWorkOrders />} />
+            <Route path="/campaign" element={<CampaignDataPage />} />
           </>
         )}
       </Routes>

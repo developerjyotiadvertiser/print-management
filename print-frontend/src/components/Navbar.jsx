@@ -69,6 +69,14 @@ const Navbar = () => {
               </p>
               {/* Desktop Navigation */}
               <nav className="hidden lg:flex items-center gap-4">
+                <button
+                  onClick={() => {
+                    navigate("/campaign");
+                  }}
+                  className="rounded-lg bg-yellow-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-yellow-500 cursor-pointer"
+                >
+                  Campaign
+                </button>
                 {user && user?.user?.emp_role !== "employee" && (
                   <>
                     <button
@@ -157,7 +165,20 @@ const Navbar = () => {
                 <div className="px-6 mt-8">
                   <button
                     onClick={() => {
+                      navigate("/campaign");
+                      setMenuOpen(false);
+                    }}
+                    className="rounded-lg bg-yellow-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-yellow-500 cursor-pointer"
+                  >
+                    Campaign
+                  </button>
+                </div>
+
+                <div className="px-6 mt-8">
+                  <button
+                    onClick={() => {
                       navigate("/work-order-jobs");
+                      setMenuOpen(false);
                     }}
                     className="rounded-lg bg-green-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-green-700 cursor-pointer"
                   >
@@ -172,6 +193,7 @@ const Navbar = () => {
                         <button
                           onClick={() => {
                             navigate("/print-challan");
+                            setMenuOpen(false);
                           }}
                           className="flex items-center gap-2 px-3 py-2 rounded-lg text-white bg-yellow-600 hover:bg-yellow-700 transition cursor-pointer"
                         >
@@ -183,6 +205,7 @@ const Navbar = () => {
                         <button
                           onClick={() => {
                             setMasterModel(true);
+                            setMenuOpen(false);
                           }}
                           className="flex items-center gap-2 px-3 py-2 rounded-lg text-white bg-[#1465ec] hover:bg-blue-600 transition cursor-pointer"
                         >

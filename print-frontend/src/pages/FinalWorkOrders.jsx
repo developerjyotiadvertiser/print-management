@@ -613,18 +613,17 @@ const FinalWorkOrders = () => {
                             )}
                           </>
                         )}
-                        {/* 
-                        {item?.fwo_status === "Finalized" && (
-                          <>
+
+                        {item?.fwo_status === "Finalized" &&
+                          user?.user?.emp_role === "admin" && (
                             <button
                               onClick={() => handleUpdate(item)}
-                              className="rounded-lg bg-green-50 p-2 text-green-600 transition hover:bg-blue-100"
-                              title="Download as a file"
+                              className="rounded-lg bg-blue-50 p-2 text-blue-600 transition hover:bg-blue-100"
+                              title="Update Work Item"
                             >
-                              <FaRupeeSign size={16} />
+                              <FiEdit size={16} />
                             </button>
-                          </>
-                        )} */}
+                          )}
                       </div>
                     </td>
                   </tr>
